@@ -91,7 +91,7 @@ public final class VexClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "HUD MODULES", panelLeft + 20, panelTop + 73, 0xFFF4EDFF);
         int zoomInfoY = compact ? panelTop + 161 : panelTop + 169;
         context.fill(panelLeft + 20, zoomInfoY, panelLeft + panelWidth - 20, zoomInfoY + 24, 0xFF2A203B);
-        context.drawTextWithShadow(textRenderer, "ZOOM  ·  HOLD C", panelLeft + 30, zoomInfoY + 8, 0xFFC9B9E8);
+        context.drawTextWithShadow(textRenderer, "H  ·  HUD     C  ·  ZOOM", panelLeft + 30, zoomInfoY + 8, 0xFFC9B9E8);
         context.drawTextWithShadow(textRenderer, "Changes save automatically", panelLeft + 20,
                 panelTop + (compact ? 250 : 242), 0xFFAA9BBF);
 
