@@ -384,7 +384,7 @@ public partial class MainWindow : Window
 
         try
         {
-            _signedInAccount = await _authService.SignInAsync(async message =>
+            _signedInAccount = await _authService.SignInAsync(async (message, userCode) =>
             {
                 await Dispatcher.InvokeAsync(() =>
                 {
@@ -394,9 +394,7 @@ public partial class MainWindow : Window
 
                     // MSAL device-code flow does not open a browser by itself.
                     // Open the official Microsoft device-login page when the code arrives.
-                    if (!deviceCodePromptShown &&
-                        message.Contains("code", StringComparison.OrdinalIgnoreCase) &&
-                        message.Contains("http", StringComparison.OrdinalIgnoreCase))
+                    if (!deviceCodePromptShown && !string.IsNullOrWhiteSpace(userCode))
                     {
                         deviceCodePromptShown = true;
 
@@ -415,7 +413,7 @@ public partial class MainWindow : Window
 
                         try
                         {
-                            Clipboard.SetText(message);
+                            Clipboard.SetText(userCode);
                         }
                         catch
                         {
@@ -423,7 +421,9 @@ public partial class MainWindow : Window
                         }
 
                         MessageBox.Show(
-                            message + "\n\nThe sign-in instructions were copied to your clipboard. Enter the code exactly as shown. If Microsoft says the code is invalid, start a fresh sign-in to get a new code.",
+                            "Open https://microsoft.com/devicelogin and paste ONLY the code shown below.\n\n" +
+                            userCode +
+                            "\n\nOnly the short code was copied to your clipboard. Do not paste the full instruction sentence.",
                             "Sign in to Microsoft",
                             MessageBoxButton.OK,
                             MessageBoxImage.Information);
