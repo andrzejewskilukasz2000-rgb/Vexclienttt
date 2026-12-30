@@ -20,9 +20,22 @@ public final class VexHud {
         }
 
         int x = 9;
+        int top = 5;
         int row = 10;
-        context.fill(x - 5, row - 5, x + 116, row + 54, 0x68120B1D);
-        context.fill(x - 5, row - 5, x + 116, row - 3, 0xFF9B6BDF);
+        int enabledRows = (VexClient.isFpsEnabled() ? 1 : 0)
+                + (VexClient.isPingEnabled() ? 1 : 0)
+                + (VexClient.areCoordinatesEnabled() ? 1 : 0);
+        int panelWidth = 125;
+        String coordinates = String.format("%.1f %.1f %.1f",
+                client.player.getX(), client.player.getY(), client.player.getZ());
+        if (VexClient.areCoordinatesEnabled()) {
+            panelWidth = Math.max(panelWidth,
+                    client.textRenderer.getWidth("XYZ " + coordinates) + 18);
+        }
+        int panelHeight = 23 + enabledRows * 12;
+
+        context.fill(x - 5, top, x - 5 + panelWidth, top + panelHeight, 0x68120B1D);
+        context.fill(x - 5, top, x - 5 + panelWidth, top + 2, 0xFF9B6BDF);
         context.drawTextWithShadow(client.textRenderer, "VEX CLIENT", x, row, 0xFFB58CFF);
         row += 14;
 
@@ -45,9 +58,7 @@ public final class VexHud {
 
         if (VexClient.areCoordinatesEnabled()) {
             context.drawTextWithShadow(client.textRenderer,
-                    Formatting.GRAY + "XYZ " + Formatting.WHITE
-                            + String.format("%.1f %.1f %.1f",
-                            client.player.getX(), client.player.getY(), client.player.getZ()),
+                    Formatting.GRAY + "XYZ " + Formatting.WHITE + coordinates,
                     x, row, 0xFFF5EEFF);
         }
     }
