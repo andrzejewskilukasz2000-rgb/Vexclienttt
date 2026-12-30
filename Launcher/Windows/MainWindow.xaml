@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Vex Client" Height="760" Width="1180"
         MinHeight="700" MinWidth="1000"
-        WindowStartupLocation="CenterScreen" Icon="vex-client.ico"
+        WindowStartupLocation="CenterScreen"
         Background="#0B0E14" Foreground="#F4F7FB"
         FontFamily="Segoe UI" ResizeMode="CanResize">
     <Window.Resources>
