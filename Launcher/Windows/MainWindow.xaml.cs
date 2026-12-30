@@ -344,8 +344,12 @@ public partial class MainWindow : Window
                     $"Fabric installer exited with code {process.ExitCode}.\n{stderr}\n{stdout}");
 
             Directory.CreateDirectory(Path.Combine(profileDirectory, "mods"));
+            InstallStatusText.Text = "Installing Vex rendering engine and performance mods...";
+            var performanceMods = await _modrinthService.InstallVexPerformancePackAsync(
+                profileDirectory, VexModpackVersion);
             _settings.FabricInstalledFor = VexModpackVersion;
             _settings.Save();
+            InstallStatusText.Text = $"Vex performance pack ready: {performanceMods.Count} mods installed.";
         }
         finally
         {
