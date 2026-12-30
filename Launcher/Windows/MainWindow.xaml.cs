@@ -662,7 +662,12 @@ public partial class MainWindow : Window
 
     private int ResolveRamAllocationMb()
     {
-        if (_settings.RamMb >= 2048)
+        if (RamComboBox?.SelectedItem is ComboBoxItem selectedItem &&
+            int.TryParse(selectedItem.Tag?.ToString(), out var selectedRamMb) &&
+            selectedRamMb >= 2048)
+            return Math.Clamp(selectedRamMb, 2048, 12288);
+
+        if (RamComboBox?.SelectedItem is not ComboBoxItem && _settings.RamMb >= 2048)
             return Math.Clamp(_settings.RamMb, 2048, 12288);
 
         var totalGb = GetTotalPhysicalMemoryBytes() / 1024d / 1024d / 1024d;
