@@ -69,6 +69,10 @@ public partial class MainWindow : Window
 
             VersionComboBox.SelectedItem = selected;
             VersionComboBox.IsEnabled = releases.Count > 0;
+            if (SelectedVersionText is not null)
+                SelectedVersionText.Text = selected is null
+                    ? "CURRENT VERSION: not selected"
+                    : $"CURRENT VERSION: {selected}";
             VersionStatusText.Text = releases.Count == 0
                 ? "Mojang did not return any release versions."
                 : $"Loaded {releases.Count} official release versions.";
@@ -103,6 +107,11 @@ public partial class MainWindow : Window
     {
         if (ModpackStatusText is null)
             return;
+
+        if (SelectedVersionText is not null)
+            SelectedVersionText.Text = string.IsNullOrWhiteSpace(version)
+                ? "CURRENT VERSION: not selected"
+                : $"CURRENT VERSION: {version}";
 
         var hasVexPack = version == VexModpackVersion;
         if (OfficialVexBadge is not null)
@@ -380,7 +389,8 @@ public partial class MainWindow : Window
                 await Dispatcher.InvokeAsync(() =>
                 {
                     AccountStatusText.Text = message;
-                    SignInButton.Content = "WAITING FOR SIGN-IN...";
+                    SignInButton.Content = "WAITING FOR MICROSOFT...";
+                    SignInButton.IsEnabled = false;
 
                     // MSAL device-code flow does not open a browser by itself.
                     // Open the official Microsoft device-login page when the code arrives.
@@ -403,8 +413,17 @@ public partial class MainWindow : Window
                             // The code is still shown below so the user can open the page manually.
                         }
 
+                        try
+                        {
+                            Clipboard.SetText(message);
+                        }
+                        catch
+                        {
+                            // Clipboard access is optional; the full code remains visible in the dialog.
+                        }
+
                         MessageBox.Show(
-                            message + "\n\nIf the browser did not open, go to https://microsoft.com/devicelogin and enter the code shown above.",
+                            message + "\n\nThe sign-in instructions were copied to your clipboard. Enter the code exactly as shown. If Microsoft says the code is invalid, start a fresh sign-in to get a new code.",
                             "Sign in to Microsoft",
                             MessageBoxButton.OK,
                             MessageBoxImage.Information);
