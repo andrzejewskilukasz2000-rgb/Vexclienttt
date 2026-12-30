@@ -1,6 +1,7 @@
 package dev.vex.client.gui;
 
 import dev.vex.client.VexClient;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -14,8 +15,20 @@ public final class VexClickScreen extends Screen {
     private int panelWidth;
     private boolean compact;
 
+    private final Screen parent;
+
     public VexClickScreen() {
+        this(null);
+    }
+
+    public VexClickScreen(Screen parent) {
         super(Text.literal("Vex Client"));
+        this.parent = parent;
+    }
+
+    @Override
+    public void close() {
+        MinecraftClient.getInstance().setScreen(parent);
     }
 
     @Override
