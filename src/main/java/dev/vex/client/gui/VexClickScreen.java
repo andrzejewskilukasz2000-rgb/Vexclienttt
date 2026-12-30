@@ -146,6 +146,26 @@ public final class VexClickScreen extends Screen {
         int glowWidth = Math.max(0, Math.min(panelWidth, Math.round(panelWidth * eased)));
         context.fill(panelLeft, panelTop + 3, panelLeft + glowWidth, panelTop + 5, 0xAA8B5CF6);
 
+        // A restrained moving highlight gives the control center a live client feel.
+        int sweepWidth = Math.max(24, panelWidth / 5);
+        int sweepTravel = panelWidth + sweepWidth;
+        int sweepX = panelLeft - sweepWidth
+                + (int) ((elapsed / 3_000_000L) % Math.max(1, sweepTravel));
+        int sweepLeft = Math.max(panelLeft, sweepX);
+        int sweepRight = Math.min(panelLeft + panelWidth, sweepX + sweepWidth);
+        if (sweepRight > sweepLeft) {
+            context.fill(sweepLeft, panelTop + 1, sweepRight, panelTop + 2, 0x665F43A0);
+        }
+
+        // Tiny status lights are decorative only; module states remain controlled below.
+        int statusY = panelTop + 22;
+        for (int i = 0; i < 3; i++) {
+            int lightX = panelLeft + panelWidth - 68 + i * 14;
+            int lightAlpha = 125 + (int) (Math.sin(elapsed / 220_000_000.0 + i) * 55);
+            int lightColor = (lightAlpha << 24) | (i == 0 ? 0xB58CFF : (i == 1 ? 0x8B6BEA : 0xD6B8FF));
+            context.fill(lightX, statusY, lightX + 5, statusY + 5, lightColor);
+        }
+
         context.drawTextWithShadow(textRenderer, "VEX CLIENT", panelLeft + 20,
                 panelTop + 19, 0xFFF7F1FF);
         context.drawTextWithShadow(textRenderer, "CONTROL CENTER", panelLeft + 20,
@@ -159,6 +179,14 @@ public final class VexClickScreen extends Screen {
                 panelLeft + 20, panelTop + 88, 0xFFAA9BBF);
         context.drawTextWithShadow(textRenderer, "VEX  /  SETTINGS SAVED AUTOMATICALLY",
                 panelLeft + 20, panelTop + 378, 0xFFAA9BBF);
+        context.drawTextWithShadow(textRenderer, "CORE ONLINE",
+                panelLeft + panelWidth - 94, panelTop + 378, 0xFFBFA2FF);
+        context.fill(panelLeft + 20, panelTop + 396, panelLeft + panelWidth - 20,
+                panelTop + 397, 0xFF38264D);
+        int footerProgress = 24 + (int) ((elapsed / 8_000_000L) % Math.max(1, panelWidth - 48));
+        context.fill(panelLeft + 20, panelTop + 396,
+                Math.min(panelLeft + panelWidth - 20, panelLeft + 20 + footerProgress),
+                panelTop + 397, 0xFF9A6BEA);
 
         super.render(context, mouseX, mouseY, delta);
 
