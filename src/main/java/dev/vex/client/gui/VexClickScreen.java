@@ -1,6 +1,7 @@
 package dev.vex.client.gui;
 
 import dev.vex.client.VexClient;
+import dev.vex.client.gui.VexOptimizationScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -67,8 +68,11 @@ public final class VexClickScreen extends Screen {
             button.setMessage(coordsLabel());
         }));
 
-        int zoomY = compact ? secondRowY + 38 : panelTop + 202;
-        int doneY = compact ? zoomY + 35 : panelTop + 242;
+        int performanceY = compact ? secondRowY + 38 : panelTop + 202;
+        int doneY = compact ? performanceY + 35 : panelTop + 242;
+        addDrawableChild(ButtonWidget.builder(Text.literal("OPEN PERFORMANCE ENGINE"), button ->
+                MinecraftClient.getInstance().setScreen(new VexOptimizationScreen(this)))
+                .dimensions(firstX, performanceY, innerWidth, 27).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("DONE  /  BACK"), button -> close())
                 .dimensions(firstX, doneY, innerWidth, 24).build());
     }
@@ -108,16 +112,8 @@ public final class VexClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, "VISUAL MODULES", panelLeft + 20,
                 panelTop + 72, 0xFFF4EDFF);
-        context.drawTextWithShadow(textRenderer, "Toggle features and keep your setup saved.",
+        context.drawTextWithShadow(textRenderer, "H HUD  •  C ZOOM  •  FPS TUNING",
                 panelLeft + 20, panelTop + 88, 0xFFAA9BBF);
-
-        int zoomInfoY = compact ? panelTop + 224 : panelTop + 202;
-        context.fill(panelLeft + 20, zoomInfoY, panelLeft + panelWidth - 20,
-                zoomInfoY + 27, 0xFF261B38);
-        context.fill(panelLeft + 20, zoomInfoY, panelLeft + 22,
-                zoomInfoY + 27, 0xFF9B6BDF);
-        context.drawTextWithShadow(textRenderer, "SHORTCUTS   H  HUD     C  ZOOM",
-                panelLeft + 30, zoomInfoY + 9, 0xFFD8C8F0);
 
         context.drawTextWithShadow(textRenderer, "VEX  /  SETTINGS SAVED AUTOMATICALLY",
                 panelLeft + 20, panelTop + (compact ? 282 : 269), 0xFFAA9BBF);
