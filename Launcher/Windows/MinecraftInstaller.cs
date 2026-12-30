@@ -1,6 +1,7 @@
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace VexClient.Launcher;
@@ -40,7 +41,7 @@ public sealed class MinecraftInstaller
         progress?.Report("Downloading Minecraft client...");
         var clientUrl = root.GetProperty("downloads").GetProperty("client").GetProperty("url").GetString()
             ?? throw new InvalidOperationException("Mojang did not provide the Minecraft client download.");
-        await DownloadFileAsync(clientUrl, Path.Combine(versionDirectory, version + ".jar"), cancellationToken);
+        await DownloadFileAsync(clientUrl, Path.Combine(versionDirectory, version + ".jar"), cancellationToken, root.GetProperty("downloads").GetProperty("client").GetProperty("sha1").GetString());
 
         var librariesRoot = Path.Combine(gameDirectory, "libraries");
         var nativesRoot = Path.Combine(versionDirectory, "natives");
@@ -85,7 +86,7 @@ public sealed class MinecraftInstaller
                 ?? throw new InvalidOperationException("Minecraft asset index has no URL.");
             var indexPath = Path.Combine(gameDirectory, "assets", "indexes", assetId + ".json");
             progress?.Report("Downloading Minecraft asset index...");
-            await DownloadFileAsync(indexUrl, indexPath, cancellationToken);
+            await DownloadFileAsync(indexUrl, indexPath, cancellationToken, assetIndex.TryGetProperty("sha1", out var indexSha1) ? indexSha1.GetString() : null);
 
             using var indexDocument = JsonDocument.Parse(await File.ReadAllBytesAsync(indexPath, cancellationToken));
             var objects = indexDocument.RootElement.GetProperty("objects").EnumerateObject().ToArray();
@@ -106,7 +107,7 @@ public sealed class MinecraftInstaller
                 try
                 {
                     var url = $"https://resources.download.minecraft.net/{hash[..2]}/{hash}";
-                    await DownloadFileAsync(url, objectPath, cancellationToken);
+                    await DownloadFileAsync(url, objectPath, cancellationToken, hash);
                 }
                 finally
                 {
@@ -125,7 +126,7 @@ public sealed class MinecraftInstaller
             if (!string.IsNullOrWhiteSpace(logId) && !string.IsNullOrWhiteSpace(logUrl))
             {
                 var logPath = Path.Combine(gameDirectory, "assets", "log_configs", logId);
-                await DownloadFileAsync(logUrl, logPath, cancellationToken);
+                await DownloadFileAsync(logUrl, logPath, cancellationToken, logFile.TryGetProperty("sha1", out var logSha1) ? logSha1.GetString() : null);
             }
         }
 
@@ -163,14 +164,19 @@ public sealed class MinecraftInstaller
         if (!destination.StartsWith(root, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("A library metadata path attempted to leave the libraries directory.");
 
-        await DownloadFileAsync(url, destination, cancellationToken);
+        await DownloadFileAsync(url, destination, cancellationToken, artifact.TryGetProperty("sha1", out var sha1) ? sha1.GetString() : null);
         return destination;
     }
 
-    private async Task DownloadFileAsync(string url, string destination, CancellationToken cancellationToken)
+    private async Task DownloadFileAsync(string url, string destination, CancellationToken cancellationToken, string? expectedSha1 = null)
     {
         if (File.Exists(destination))
-            return;
+        {
+            if (string.IsNullOrWhiteSpace(expectedSha1) || await HasValidSha1Async(destination, expectedSha1, cancellationToken))
+                return;
+
+            File.Delete(destination);
+        }
 
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
         var temporaryPath = destination + ".download";
@@ -178,9 +184,14 @@ public sealed class MinecraftInstaller
         {
             using var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
-            await using var input = await response.Content.ReadAsStreamAsync(cancellationToken);
-            await using var output = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
-            await input.CopyToAsync(output, cancellationToken);
+            await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
+            await using (var output = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
+                await input.CopyToAsync(output, cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(expectedSha1) &&
+                !await HasValidSha1Async(temporaryPath, expectedSha1, cancellationToken))
+                throw new InvalidDataException($"Downloaded file failed SHA-1 verification: {Path.GetFileName(destination)}");
+
             File.Move(temporaryPath, destination, true);
         }
         finally
@@ -188,6 +199,13 @@ public sealed class MinecraftInstaller
             if (File.Exists(temporaryPath))
                 File.Delete(temporaryPath);
         }
+    }
+
+    private static async Task<bool> HasValidSha1Async(string path, string expectedSha1, CancellationToken cancellationToken)
+    {
+        await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true);
+        var actualHash = await SHA1.HashDataAsync(stream, cancellationToken);
+        return Convert.ToHexString(actualHash).Equals(expectedSha1, StringComparison.OrdinalIgnoreCase);
     }
 
     private static void ExtractNativeArchive(string archivePath, string destination)
