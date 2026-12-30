@@ -17,29 +17,39 @@ public abstract class TitleScreenMixin {
     @Inject(method = "init", at = @At("TAIL"))
     private void vex$addMenuButton(CallbackInfo ci) {
         Screen screen = (Screen) (Object) this;
+        int buttonWidth = Math.min(150, Math.max(112, screen.width / 4));
         screen.addDrawableChild(ButtonWidget.builder(
-                Text.literal("VEX CLIENT  >"),
+                Text.literal("OPEN VEX MENU"),
                 button -> MinecraftClient.getInstance().setScreen(new VexClickScreen())
-        ).dimensions(12, 54, 112, 22).build());
+        ).dimensions(14, 58, buttonWidth, 24).build());
     }
 
     @Inject(method = "render", at = @At("TAIL"))
     private void vex$drawBrand(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
-        int screenWidth = client.getWindow().getScaledWidth();
-        int screenHeight = client.getWindow().getScaledHeight();
+        int w = client.getWindow().getScaledWidth();
+        int h = client.getWindow().getScaledHeight();
 
-        context.fill(12, 12, 166, 48, 0xD9140D20);
-        context.fill(12, 12, 166, 14, 0xFFB58CFF);
-        context.fill(12, 14, 14, 48, 0xFF8B5CF6);
-        context.drawTextWithShadow(client.textRenderer, "VEX CLIENT", 24, 21, 0xFFF4EDFF);
-        context.drawTextWithShadow(client.textRenderer, "CUSTOM  /  1.21.11", 24, 34, 0xFFC9B9E8);
+        // Main identity card.
+        context.fill(10, 10, 190, 52, 0xE5100B1B);
+        context.fill(10, 10, 190, 12, 0xFFB58CFF);
+        context.fill(10, 12, 12, 52, 0xFF8B5CF6);
+        context.drawTextWithShadow(client.textRenderer, "VEX", 22, 18, 0xFFFFFFFF);
+        context.drawTextWithShadow(client.textRenderer, "CLIENT", 51, 18, 0xFFB58CFF);
+        context.drawTextWithShadow(client.textRenderer, "PURPLE EDITION  •  1.21.11", 22, 35, 0xFFCABCE4);
 
-        int panelLeft = Math.max(12, screenWidth - 154);
-        int panelTop = Math.max(54, screenHeight - 34);
-        context.fill(panelLeft, panelTop, screenWidth - 12, panelTop + 22, 0xC9140D20);
-        context.fill(panelLeft, panelTop, panelLeft + 2, panelTop + 22, 0xFF8B5CF6);
-        context.drawTextWithShadow(client.textRenderer, "VEX  •  FABRIC CLIENT",
-                panelLeft + 10, panelTop + 7, 0xFFDCCBFF);
+        // Version/status chip, kept in the opposite corner.
+        int chipWidth = 128;
+        int chipLeft = Math.max(202, w - chipWidth - 12);
+        context.fill(chipLeft, 12, chipLeft + chipWidth, 36, 0xD9161024);
+        context.fill(chipLeft, 12, chipLeft + 2, 36, 0xFF9B6BDF);
+        context.drawTextWithShadow(client.textRenderer, "FABRIC  /  READY",
+                chipLeft + 10, 20, 0xFFE7DDF8);
+
+        // Small footer brand mark. Avoids the vanilla menu button area.
+        int footerTop = Math.max(40, h - 28);
+        context.fill(12, footerTop, 160, footerTop + 18, 0xB8100B1B);
+        context.drawTextWithShadow(client.textRenderer, "VEX CLIENT  •  CUSTOM UI",
+                19, footerTop + 5, 0xFFCABCE4);
     }
 }
