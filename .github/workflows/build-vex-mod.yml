@@ -17,6 +17,9 @@ on:
       - ".github/workflows/build-vex-mod.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,9 +37,15 @@ jobs:
           gradle-version: "8.14.3"
       - name: Build Vex Fabric mod
         run: gradle build --no-daemon
-      - name: Upload Vex mod
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: VexClient-Mod-1.21.11
-          path: build/libs/*1.1.0*.jar
+          path: build/libs/vex-client-1.1.0.jar
           if-no-files-found: error
+      - name: Publish launcher-downloadable mod release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view vex-mod-latest >/dev/null 2>&1 || gh release create vex-mod-latest --title "VEX Client Mod 1.21.11" --notes "Latest automatically built VEX Fabric client mod for Minecraft 1.21.11." --prerelease
+          gh release upload vex-mod-latest build/libs/vex-client-1.1.0.jar --clobber
