@@ -47,11 +47,17 @@ public final class VexHud {
         }
 
         if (VexClient.isPingEnabled()) {
-            int ping = client.player.networkHandler == null ? 0
-                    : client.player.networkHandler.getPlayerListEntry(client.player.getUuid()) == null ? 0
-                    : client.player.networkHandler.getPlayerListEntry(client.player.getUuid()).getLatency();
+            String pingLabel;
+            if (client.isInSingleplayer()) {
+                pingLabel = "LOCAL";
+            } else if (client.player.networkHandler == null) {
+                pingLabel = "N/A";
+            } else {
+                var playerEntry = client.player.networkHandler.getPlayerListEntry(client.player.getUuid());
+                pingLabel = playerEntry == null ? "N/A" : playerEntry.getLatency() + "ms";
+            }
             context.drawTextWithShadow(client.textRenderer,
-                    Formatting.GRAY + "PING " + Formatting.WHITE + ping + "ms",
+                    Formatting.GRAY + "PING " + Formatting.WHITE + pingLabel,
                     x, row, 0xFFF5EEFF);
             row += 12;
         }
