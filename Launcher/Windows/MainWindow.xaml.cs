@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private bool _loadingVersions;
     private bool _installing;
     private bool _signingIn;
+    private bool _launching;
 
     public MainWindow()
     {
@@ -408,14 +409,128 @@ public partial class MainWindow : Window
         }
     }
 
-    private void PlayButton_Click(object sender, RoutedEventArgs e)
+    private async void PlayButton_Click(object sender, RoutedEventArgs e)
     {
-        var version = VersionComboBox.SelectedItem as string ?? "none";
-        var profile = version == VexModpackVersion ? "Vex Modpack" : "Vanilla";
-        MessageBox.Show(
-            $"Selected profile: {profile}\nMinecraft version: {version}\n\nThe next step is secure Microsoft sign-in and launching the installed game.",
-            "Vex Client",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        if (_launching)
+            return;
+
+        if (_signedInAccount is null)
+        {
+            AccountStatusText.Text = "Sign in with Microsoft before launching Minecraft.";
+            MessageBox.Show(
+                "Connect the Microsoft account that owns Minecraft Java Edition, then press PLAY again.",
+                "Vex Client",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        if (VersionComboBox.SelectedItem is not string version)
+        {
+            MessageBox.Show("Select a Minecraft version first.", "Vex Client",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var profileDirectory = GetSelectedProfileDirectory();
+        var java = FindJavaExecutable();
+        if (java is null)
+        {
+            MessageBox.Show(
+                version == VexModpackVersion
+                    ? "Java 21 was not found. Install a Java 21 runtime and make sure java.exe is available in PATH or JAVA_HOME."
+                    : "Java was not found. Install a compatible Java runtime and make sure java.exe is available in PATH or JAVA_HOME.",
+                "Vex Client",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        string? fabricProfileId = null;
+        if (version == VexModpackVersion)
+        {
+            fabricProfileId = FindFabricProfileId(profileDirectory, version);
+            if (fabricProfileId is null)
+            {
+                MessageBox.Show(
+                    "The Vex Fabric profile is not installed yet. Click INSTALL GAME + VEX FABRIC, wait for it to finish, then launch again.",
+                    "Vex Client",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+        }
+
+        _launching = true;
+        PlayButton.IsEnabled = false;
+        PlayButton.Content = "STARTING MINECRAFT...";
+        InstallStatusText.Text = "Preparing Minecraft launch...";
+
+        try
+        {
+            var launchService = new MinecraftLaunchService();
+            var process = launchService.Launch(
+                java,
+                version,
+                profileDirectory,
+                _signedInAccount,
+                fabricProfileId);
+
+            InstallStatusText.Text = $"Minecraft {version} started successfully.";
+            process.EnableRaisingEvents = true;
+            process.Exited += (_, _) => Dispatcher.Invoke(() =>
+            {
+                InstallStatusText.Text = $"Minecraft {version} has closed.";
+                PlayButton.IsEnabled = true;
+                PlayButton.Content = "LAUNCH MINECRAFT  →";
+                _launching = false;
+            });
+        }
+        catch (Exception ex)
+        {
+            InstallStatusText.Text = "Minecraft could not be started. See the error message.";
+            MessageBox.Show(
+                $"Vex Client could not launch Minecraft.\n\n{ex.Message}",
+                "Vex Client launch error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            _launching = false;
+            PlayButton.IsEnabled = true;
+            PlayButton.Content = "LAUNCH MINECRAFT  →";
+        }
+    }
+
+    private static string? FindFabricProfileId(string profileDirectory, string baseVersion)
+    {
+        var versionsDirectory = Path.Combine(profileDirectory, "versions");
+        if (!Directory.Exists(versionsDirectory))
+            return null;
+
+        foreach (var directory in Directory.EnumerateDirectories(versionsDirectory)
+                     .OrderByDescending(Directory.GetLastWriteTimeUtc))
+        {
+            var profileId = Path.GetFileName(directory);
+            if (!profileId.StartsWith("fabric-loader-", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var metadataPath = Path.Combine(directory, profileId + ".json");
+            if (!File.Exists(metadataPath))
+                continue;
+
+            try
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(metadataPath));
+                var root = document.RootElement;
+                if (root.TryGetProperty("inheritsFrom", out var inherited) &&
+                    string.Equals(inherited.GetString(), baseVersion, StringComparison.Ordinal))
+                    return profileId;
+            }
+            catch (JsonException)
+            {
+                // Ignore incomplete or unrelated version metadata.
+            }
+        }
+
+        return null;
     }
 }
