@@ -82,20 +82,31 @@ public abstract class ClientMenuMixin {
             context.drawTextWithShadow(client.textRenderer, "PURPLE EDITION",
                     railX + 12, 98, 0xFFAA91D8);
 
-            // Compact animated section card, purely visual and outside vanilla controls.
+            // Compact section card reacts to the pointer while leaving vanilla controls untouched.
             int cardTop = 126;
+            int cardLeft = railX + 10;
             int cardRight = railX + railWidth - 12;
-            context.fill(railX + 10, cardTop, cardRight, cardTop + 43, 0x80302442);
-            context.fill(railX + 10, cardTop, railX + 12, cardTop + 43, accent);
+            boolean cardHovered = mouseX >= cardLeft && mouseX < cardRight
+                    && mouseY >= cardTop && mouseY < cardTop + 43;
+            int cardFill = cardHovered ? 0xB044315F : 0x80302442;
+            context.fill(cardLeft, cardTop, cardRight, cardTop + 43, cardFill);
+            context.fill(cardLeft, cardTop, cardLeft + 2, cardTop + 43,
+                    cardHovered ? 0xFFE0C8FF : accent);
+            if (cardHovered) {
+                context.fill(cardLeft, cardTop, cardRight, cardTop + 1, 0xDDB995FF);
+                context.fill(cardLeft, cardTop + 42, cardRight, cardTop + 43, 0xDDB995FF);
+                context.fill(cardRight - 1, cardTop, cardRight, cardTop + 43, 0xDDB995FF);
+            }
             context.drawTextWithShadow(client.textRenderer,
                     multiplayer ? "ONLINE MODE" : "LOCAL MODE",
-                    railX + 18, cardTop + 8, 0xFFF4EDFF);
+                    railX + 18, cardTop + 8, cardHovered ? 0xFFFFFFFF : 0xFFF4EDFF);
             context.drawTextWithShadow(client.textRenderer,
                     multiplayer ? "Find your server" : "Pick a world",
-                    railX + 18, cardTop + 23, 0xFFB9A8D0);
-            int pulseWidth = 12 + (int)(wave * 24);
+                    railX + 18, cardTop + 23, cardHovered ? 0xFFE4D3FF : 0xFFB9A8D0);
+            int pulseWidth = (cardHovered ? 30 : 12) + (int)(wave * 24);
             context.fill(railX + 18, cardTop + 36,
-                    Math.min(cardRight - 5, railX + 18 + pulseWidth), cardTop + 38, accent);
+                    Math.min(cardRight - 5, railX + 18 + pulseWidth), cardTop + 38,
+                    cardHovered ? 0xFFE0C8FF : accent);
         }
 
         // Footer status strip.
