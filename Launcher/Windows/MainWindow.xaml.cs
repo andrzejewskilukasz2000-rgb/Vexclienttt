@@ -113,8 +113,10 @@ public partial class MainWindow : Window
 
         if (InstallStatusText is not null)
             InstallStatusText.Text = hasVexPack
-                ? "Install Fabric for the Vex 1.21.11 profile."
+                ? "Install Fabric for the isolated Vex 1.21.11 profile."
                 : "Vex mods are reserved for Minecraft 1.21.11.";
+
+        RefreshProfileDirectory();
     }
 
     private async void InstallProfile_Click(object sender, RoutedEventArgs e)
@@ -155,7 +157,8 @@ public partial class MainWindow : Window
 
     private async Task InstallFabricProfileAsync()
     {
-        Directory.CreateDirectory(_settings.GameDirectory);
+        var profileDirectory = GetSelectedProfileDirectory();
+        Directory.CreateDirectory(profileDirectory);
 
         var java = FindJavaExecutable();
         if (java is null)
@@ -205,7 +208,7 @@ public partial class MainWindow : Window
             var startInfo = new ProcessStartInfo
             {
                 FileName = java,
-                WorkingDirectory = _settings.GameDirectory,
+                WorkingDirectory = profileDirectory,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
@@ -215,7 +218,7 @@ public partial class MainWindow : Window
             foreach (var argument in new[]
             {
                 "-jar", tempInstaller, "client",
-                "-dir", _settings.GameDirectory,
+                "-dir", profileDirectory,
                 "-mcversion", VexModpackVersion,
                 "-loader", loaderVersion,
                 "-noprofile"
@@ -236,7 +239,7 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException(
                     $"Fabric installer exited with code {process.ExitCode}.\n{stderr}\n{stdout}");
 
-            Directory.CreateDirectory(Path.Combine(_settings.GameDirectory, "mods"));
+            Directory.CreateDirectory(Path.Combine(profileDirectory, "mods"));
             _settings.FabricInstalledFor = VexModpackVersion;
             _settings.Save();
         }
@@ -248,23 +251,47 @@ public partial class MainWindow : Window
 
     private static string? FindJavaExecutable()
     {
-        var candidates = new[]
-        {
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Java", "bin", "java.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Eclipse Adoptium", "bin", "java.exe"),
-            "java.exe"
-        };
+        var candidates = new List<string>();
 
-        foreach (var candidate in candidates)
-        {
-            if (candidate == "java.exe")
-                return candidate;
+        var javaHome = Environment.GetEnvironmentVariable("JAVA_HOME");
+        if (!string.IsNullOrWhiteSpace(javaHome))
+            candidates.Add(Path.Combine(javaHome, "bin", "java.exe"));
 
-            if (File.Exists(candidate))
-                return candidate;
+        var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        candidates.Add(Path.Combine(programFiles, "Java", "bin", "java.exe"));
+        candidates.Add(Path.Combine(programFiles, "Eclipse Adoptium", "bin", "java.exe"));
+        candidates.Add(Path.Combine(programFilesX86, "Java", "bin", "java.exe"));
+
+        var pathValue = Environment.GetEnvironmentVariable("PATH");
+        if (!string.IsNullOrWhiteSpace(pathValue))
+        {
+            foreach (var directory in pathValue.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                candidates.Add(Path.Combine(directory, "java.exe"));
         }
 
-        return "java.exe";
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private string GetSelectedProfileDirectory()
+    {
+        var version = VersionComboBox.SelectedItem as string ?? _settings.SelectedVersion;
+        var profileName = version == VexModpackVersion
+            ? "vex-1.21.11"
+            : $"vanilla-{version}";
+
+        return Path.Combine(_settings.GameDirectory, "vex-profiles", profileName);
+    }
+
+    private void RefreshProfileDirectory()
+    {
+        if (ProfileDirectoryText is null)
+            return;
+
+        var version = VersionComboBox.SelectedItem as string ?? _settings.SelectedVersion;
+        var profileType = version == VexModpackVersion ? "Vex" : "Vanilla";
+        ProfileDirectoryText.Text = $"{profileType} profile: {GetSelectedProfileDirectory()}";
+        ProfileDirectoryText.ToolTip = ProfileDirectoryText.Text;
     }
 
     private void RefreshGameDirectory()
@@ -272,6 +299,7 @@ public partial class MainWindow : Window
         var path = _settings.GameDirectory;
         GameDirectoryText.Text = path;
         GameDirectoryText.ToolTip = path;
+        RefreshProfileDirectory();
     }
 
     private void ChooseFolder_Click(object sender, RoutedEventArgs e)
@@ -294,11 +322,11 @@ public partial class MainWindow : Window
 
     private void OpenFolder_Click(object sender, RoutedEventArgs e)
     {
-        var path = _settings.GameDirectory;
+        var path = GetSelectedProfileDirectory();
         if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
         {
             MessageBox.Show(
-                "The selected Minecraft folder does not exist yet. Choose an existing folder first.",
+                "The selected profile folder does not exist yet. Install the profile first or choose another Minecraft root folder.",
                 "Vex Client",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
