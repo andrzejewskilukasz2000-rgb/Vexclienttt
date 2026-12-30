@@ -1,0 +1,102 @@
+package dev.vex.client.gui;
+
+import dev.vex.client.VexClient;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
+
+public final class VexHudScreen extends Screen {
+    private final Screen parent;
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
+    private int panelHeight;
+
+    public VexHudScreen(Screen parent) {
+        super(Text.literal("Vex HUD Editor"));
+        this.parent = parent;
+    }
+
+    @Override
+    public void close() {
+        MinecraftClient.getInstance().setScreen(parent);
+    }
+
+    @Override
+    protected void init() {
+        clearChildren();
+        panelWidth = Math.min(470, Math.max(280, width - 24));
+        panelHeight = Math.min(330, Math.max(270, height - 18));
+        panelLeft = (width - panelWidth) / 2;
+        panelTop = (height - panelHeight) / 2;
+
+        int innerWidth = panelWidth - 40;
+        int gap = 8;
+        int buttonWidth = (innerWidth - gap) / 2;
+        int left = panelLeft + 20;
+        int right = left + buttonWidth + gap;
+        int firstY = panelTop + 112;
+        int rowGap = 36;
+
+        addToggle("MASTER HUD", VexClient.isHudEnabled(), left, firstY, buttonWidth,
+                value -> VexClient.setHudEnabled(value), button -> button.setMessage(label("MASTER HUD", VexClient.isHudEnabled())));
+        addToggle("FPS COUNTER", VexClient.isFpsEnabled(), right, firstY, buttonWidth,
+                value -> VexClient.setFpsEnabled(value), button -> button.setMessage(label("FPS COUNTER", VexClient.isFpsEnabled())));
+        addToggle("SERVER PING", VexClient.isPingEnabled(), left, firstY + rowGap, buttonWidth,
+                value -> VexClient.setPingEnabled(value), button -> button.setMessage(label("SERVER PING", VexClient.isPingEnabled())));
+        addToggle("COORDINATES", VexClient.areCoordinatesEnabled(), right, firstY + rowGap, buttonWidth,
+                value -> VexClient.setCoordinatesEnabled(value), button -> button.setMessage(label("COORDINATES", VexClient.areCoordinatesEnabled())));
+        addToggle("ARMOR STATUS", VexClient.isArmorHudEnabled(), left, firstY + rowGap * 2, buttonWidth,
+                value -> VexClient.setArmorHudEnabled(value), button -> button.setMessage(label("ARMOR STATUS", VexClient.isArmorHudEnabled())));
+        addToggle("POTION EFFECTS", VexClient.isPotionHudEnabled(), right, firstY + rowGap * 2, buttonWidth,
+                value -> VexClient.setPotionHudEnabled(value), button -> button.setMessage(label("POTION EFFECTS", VexClient.isPotionHudEnabled())));
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("DONE  /  BACK"), button -> close())
+                .dimensions(left, panelTop + panelHeight - 42, innerWidth, 26).build());
+    }
+
+    private void addToggle(String name, boolean initial, int x, int y, int buttonWidth,
+                           java.util.function.Consumer<Boolean> setter,
+                           java.util.function.Consumer<ButtonWidget> refresh) {
+        final boolean[] enabled = {initial};
+        ButtonWidget widget = ButtonWidget.builder(label(name, initial), button -> {
+            enabled[0] = !enabled[0];
+            setter.accept(enabled[0]);
+            refresh.accept(button);
+        }).dimensions(x, y, buttonWidth, 29).build();
+        addDrawableChild(widget);
+    }
+
+    private static Text label(String name, boolean enabled) {
+        return Text.literal(name + "   " + (enabled ? "● ON" : "○ OFF"));
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        renderBackground(context, mouseX, mouseY, delta);
+        context.fill(0, 0, width, height, 0xA9060410);
+        context.fill(panelLeft - 1, panelTop - 1, panelLeft + panelWidth + 1,
+                panelTop + panelHeight + 1, 0xFF68449A);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth,
+                panelTop + panelHeight, 0xF00E0A18);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 3, 0xFFB58CFF);
+        context.drawTextWithShadow(textRenderer, "VEX CLIENT", panelLeft + 20,
+                panelTop + 18, 0xFFF7F1FF);
+        context.drawTextWithShadow(textRenderer, "HUD MODULE SELECTOR", panelLeft + 20,
+                panelTop + 38, 0xFFB58CFF);
+        context.drawTextWithShadow(textRenderer, "PICK THE OVERLAYS YOU WANT ON YOUR SCREEN",
+                panelLeft + 20, panelTop + 65, 0xFFAA9BBF);
+        context.fill(panelLeft + 20, panelTop + 84, panelLeft + panelWidth - 20,
+                panelTop + 85, 0xFF38264D);
+        context.drawTextWithShadow(textRenderer, "FPS  /  PING  /  XYZ  /  ARMOR  /  POTION EFFECTS",
+                panelLeft + 20, panelTop + 96, 0xFFD8C8F0);
+        super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}
