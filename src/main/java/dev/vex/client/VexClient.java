@@ -19,10 +19,19 @@ public final class VexClient implements ClientModInitializer {
     private static double originalFov = 70.0;
     private static boolean zooming;
     private static boolean hudEnabled = true;
+    private static boolean fpsEnabled = true;
+    private static boolean pingEnabled = true;
+    private static boolean coordinatesEnabled = true;
 
     public static boolean isHudEnabled() { return hudEnabled; }
 
     public static void setHudEnabled(boolean enabled) { hudEnabled = enabled; }
+    public static boolean isFpsEnabled() { return fpsEnabled; }
+    public static void setFpsEnabled(boolean enabled) { fpsEnabled = enabled; }
+    public static boolean isPingEnabled() { return pingEnabled; }
+    public static void setPingEnabled(boolean enabled) { pingEnabled = enabled; }
+    public static boolean areCoordinatesEnabled() { return coordinatesEnabled; }
+    public static void setCoordinatesEnabled(boolean enabled) { coordinatesEnabled = enabled; }
 
     @Override
     public void onInitializeClient() {
