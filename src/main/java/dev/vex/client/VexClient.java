@@ -30,6 +30,8 @@ public final class VexClient implements ClientModInitializer {
     private static boolean fpsEnabled = true;
     private static boolean pingEnabled = true;
     private static boolean coordinatesEnabled = true;
+    private static boolean armorHudEnabled = true;
+    private static boolean potionHudEnabled = true;
 
     private static Path settingsPath() {
         return FabricLoader.getInstance().getConfigDir().resolve("vexclient.properties");
@@ -46,6 +48,8 @@ public final class VexClient implements ClientModInitializer {
             fpsEnabled = Boolean.parseBoolean(settings.getProperty("hud.fps", "true"));
             pingEnabled = Boolean.parseBoolean(settings.getProperty("hud.ping", "true"));
             coordinatesEnabled = Boolean.parseBoolean(settings.getProperty("hud.coordinates", "true"));
+            armorHudEnabled = Boolean.parseBoolean(settings.getProperty("hud.armor", "true"));
+            potionHudEnabled = Boolean.parseBoolean(settings.getProperty("hud.potions", "true"));
         } catch (IOException exception) {
             System.err.println("[Vex Client] Could not load settings: " + exception.getMessage());
         }
@@ -57,6 +61,8 @@ public final class VexClient implements ClientModInitializer {
         settings.setProperty("hud.fps", Boolean.toString(fpsEnabled));
         settings.setProperty("hud.ping", Boolean.toString(pingEnabled));
         settings.setProperty("hud.coordinates", Boolean.toString(coordinatesEnabled));
+        settings.setProperty("hud.armor", Boolean.toString(armorHudEnabled));
+        settings.setProperty("hud.potions", Boolean.toString(potionHudEnabled));
 
         Path path = settingsPath();
         try {
@@ -90,6 +96,18 @@ public final class VexClient implements ClientModInitializer {
     public static boolean areCoordinatesEnabled() { return coordinatesEnabled; }
     public static void setCoordinatesEnabled(boolean enabled) {
         coordinatesEnabled = enabled;
+        saveSettings();
+    }
+
+    public static boolean isArmorHudEnabled() { return armorHudEnabled; }
+    public static void setArmorHudEnabled(boolean enabled) {
+        armorHudEnabled = enabled;
+        saveSettings();
+    }
+
+    public static boolean isPotionHudEnabled() { return potionHudEnabled; }
+    public static void setPotionHudEnabled(boolean enabled) {
+        potionHudEnabled = enabled;
         saveSettings();
     }
 
