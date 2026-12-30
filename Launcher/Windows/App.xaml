@@ -3,7 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
     <Application.Resources>
-        <Color x:Key="AccentColor">#38BDF8</Color>
+        <DrawingImage x:Key="VexLogoMark">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#C77BFF" Geometry="M 8,9 L 17,9 L 25,24 L 33,9 L 42,9 L 27,36 L 22,36 Z"/>
+                    <GeometryDrawing Geometry="M 2,28 C 10,39 31,38 43,22 C 47,17 45,13 40,12" Brush="{x:Null}">
+                        <GeometryDrawing.Pen><Pen Brush="#9A35F2" Thickness="3.2" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#D58BFF" Geometry="M 39,1 L 41,7 L 47,9 L 41,11 L 39,17 L 37,11 L 31,9 L 37,7 Z"/>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <Color x:Key="AccentColor">#A78BFA</Color>
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}"/>
         <SolidColorBrush x:Key="PanelBrush" Color="#171C27"/>
         <SolidColorBrush x:Key="MutedBrush" Color="#8994A8"/>
