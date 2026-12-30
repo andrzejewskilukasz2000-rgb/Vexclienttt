@@ -63,9 +63,9 @@ public sealed class MinecraftLaunchService
                 launchVersionId = fabricProfileId;
             }
 
-            var libraries = GetLibraries(baseDocument.RootElement);
+            var libraries = GetLibraries(baseDocument.RootElement, gameDirectory);
             if (profileDocument is not null)
-                libraries.AddRange(GetLibraries(profileDocument.RootElement));
+                libraries.AddRange(GetLibraries(profileDocument.RootElement, gameDirectory));
 
             var assetIndex = GetAssetIndex(baseDocument.RootElement);
             var placeholders = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -167,7 +167,7 @@ public sealed class MinecraftLaunchService
         return [];
     }
 
-    private static List<string> GetLibraries(JsonElement root)
+    private static List<string> GetLibraries(JsonElement root, string gameDirectory)
     {
         var entries = new List<string>();
         if (!root.TryGetProperty("libraries", out var libraries))
@@ -185,10 +185,16 @@ public sealed class MinecraftLaunchService
             if (string.IsNullOrWhiteSpace(relativePath))
                 continue;
 
-            var gameDirectory = string.Empty;
-            // Resolve paths relative to the standard libraries directory supplied by the metadata.
-            var normalized = relativePath.Replace('/', Path.DirectorySeparatorChar);
-            entries.Add(normalized);
+            var fullPath = Path.GetFullPath(Path.Combine(
+                gameDirectory,
+                "libraries",
+                relativePath.Replace('/', Path.DirectorySeparatorChar)));
+            var librariesRoot = Path.GetFullPath(Path.Combine(gameDirectory, "libraries")) + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(librariesRoot, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("A library path points outside the libraries directory.");
+
+            if (File.Exists(fullPath))
+                entries.Add(fullPath);
         }
 
         return entries;
