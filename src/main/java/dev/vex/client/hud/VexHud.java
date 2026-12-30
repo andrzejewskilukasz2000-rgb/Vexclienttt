@@ -1,0 +1,41 @@
+package dev.vex.client.hud;
+
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Formatting;
+
+public final class VexHud {
+    private VexHud() {}
+
+    public static void register() {
+        HudRenderCallback.EVENT.register(VexHud::render);
+    }
+
+    private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.options.hudHidden) {
+            return;
+        }
+
+        int x = 8;
+        int y = 8;
+        context.drawTextWithShadow(client.textRenderer, "VEX", x, y, 0xFF38BDF8);
+        context.drawTextWithShadow(client.textRenderer,
+                Formatting.GRAY + "FPS " + Formatting.WHITE + client.getCurrentFps(),
+                x, y + 12, 0xFFFFFFFF);
+
+        int ping = client.player.networkHandler == null ? 0
+                : client.player.networkHandler.getPlayerListEntry(client.player.getUuid()) == null ? 0
+                : client.player.networkHandler.getPlayerListEntry(client.player.getUuid()).getLatency();
+        context.drawTextWithShadow(client.textRenderer,
+                Formatting.GRAY + "PING " + Formatting.WHITE + ping + "ms",
+                x, y + 24, 0xFFFFFFFF);
+
+        context.drawTextWithShadow(client.textRenderer,
+                Formatting.GRAY + "XYZ " + Formatting.WHITE
+                        + String.format("%.1f %.1f %.1f",
+                        client.player.getX(), client.player.getY(), client.player.getZ()),
+                x, y + 36, 0xFFFFFFFF);
+    }
+}
