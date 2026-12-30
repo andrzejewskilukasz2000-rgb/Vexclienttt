@@ -50,19 +50,21 @@ public final class VexTitleScreen extends Screen {
                     () -> client.setScreen(new MultiplayerScreen(this)));
             addVexButton("VEX MENU", left + (buttonWidth + gap) * 2, y,
                     buttonWidth, buttonHeight, false,
-                    () -> client.setScreen(new VexClickScreen()));
+                    () -> client.setScreen(new VexClickScreen(this)));
 
-            int utilityY = y + buttonHeight + 10;
-            int utilityWidth = Math.min(178, (contentWidth - gap) / 2);
-            addVexButton("GAME SETTINGS", left, utilityY, utilityWidth, 30, false,
-                    () -> client.setScreen(new OptionsScreen(this, client.options)));
-            addVexButton("QUIT GAME", left + utilityWidth + gap, utilityY,
-                    utilityWidth, 30, false, () -> client.scheduleStop());
         } else {
             int left = Math.max(14, (width - Math.min(360, width - 28)) / 2);
             int buttonWidth = Math.min(360, width - 28);
             int totalHeight = buttonHeight * 3 + gap * 2;
-            int y = Math.max(58, (height - totalHeight) / 2 + 20);
+            int y;
+            if (height < 240) {
+                y = Math.max(40, Math.min((height - totalHeight) / 2 + 25,
+                        height - totalHeight - 30));
+            } else if (height < 340) {
+                y = Math.max(112, (height - totalHeight) / 2 + 33);
+            } else {
+                y = Math.max(182, height / 2 + 20);
+            }
 
             addVexButton("SINGLEPLAYER", left, y, buttonWidth, buttonHeight, true,
                     () -> client.setScreen(new SelectWorldScreen(this)));
@@ -134,29 +136,37 @@ public final class VexTitleScreen extends Screen {
                 32, 21, 0xFFFFFFFF);
         context.drawTextWithShadow(textRenderer, "VEX CLIENT", 56, 17, 0xFFF7F1FF);
         context.drawTextWithShadow(textRenderer, "PURPLE EDITION", 56, 31, 0xFFBFA9DD);
-        context.drawTextWithShadow(textRenderer, "MINECRAFT JAVA  /  FABRIC",
-                Math.max(150, width - 224), 23, 0xFFB9A8D0);
+        if (width >= 430) {
+            context.drawTextWithShadow(textRenderer, "FABRIC CLIENT", 170, 23, 0xFFB9A8D0);
+        }
     }
 
     private void drawHero(DrawContext context, float pulse) {
         int left = width >= 760 && height >= 340 ? 46 : Math.max(18, (width - 360) / 2);
-        int top = height >= 340 ? Math.max(76, height / 2 - 112) : 62;
+        int top = height >= 340 ? Math.max(76, height / 2 - 112) : 42;
 
         context.fill(left, top - 8, left + 36, top - 6, blendPurple(pulse));
-        context.drawTextWithShadow(textRenderer, "WELCOME TO YOUR CLIENT",
-                left, top, 0xFFBFA9DD);
-        context.drawTextWithShadow(textRenderer, "VEX CLIENT",
-                left, top + 20, 0xFFFFFFFF);
-        context.drawTextWithShadow(textRenderer, "YOUR WORLD. YOUR SPACE.",
-                left + 1, top + 43, 0xFFD0C3E2);
-        context.drawTextWithShadow(textRenderer, "A cleaner way to play Minecraft.",
-                left + 1, top + 59, 0xFF9889AA);
+        if (height >= 340) {
+            context.drawTextWithShadow(textRenderer, "WELCOME TO YOUR CLIENT",
+                    left, top, 0xFFBFA9DD);
+            context.drawTextWithShadow(textRenderer, "VEX CLIENT",
+                    left, top + 20, 0xFFFFFFFF);
+            context.drawTextWithShadow(textRenderer, "YOUR WORLD. YOUR SPACE.",
+                    left + 1, top + 43, 0xFFD0C3E2);
+            context.drawTextWithShadow(textRenderer, "A cleaner way to play Minecraft.",
+                    left + 1, top + 59, 0xFF9889AA);
 
-        int pillY = top + 82;
-        context.fill(left, pillY, left + 150, pillY + 19, 0xC51B1428);
-        context.fill(left, pillY, left + 2, pillY + 19, PURPLE);
-        context.drawTextWithShadow(textRenderer, "1.21.11  •  CUSTOM UI",
-                left + 10, pillY + 6, 0xFFDCCCF4);
+            int pillY = top + 82;
+            context.fill(left, pillY, left + 150, pillY + 19, 0xC51B1428);
+            context.fill(left, pillY, left + 2, pillY + 19, PURPLE);
+            context.drawTextWithShadow(textRenderer, "1.21.11  •  CUSTOM UI",
+                    left + 10, pillY + 6, 0xFFDCCCF4);
+        } else {
+            context.drawTextWithShadow(textRenderer, "VEX CLIENT",
+                    left, top + 8, 0xFFFFFFFF);
+            context.drawTextWithShadow(textRenderer, "YOUR WORLD. YOUR SPACE.",
+                    left + 1, top + 25, 0xFFBFA9DD);
+        }
     }
 
     private void drawStatusPanel(DrawContext context, float pulse) {
