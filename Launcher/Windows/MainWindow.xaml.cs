@@ -368,6 +368,8 @@ public partial class MainWindow : Window
         SignInButton.Content = "WAITING FOR MICROSOFT...";
         AccountStatusText.Text = "Starting secure Microsoft device sign-in...";
 
+        var deviceCodePromptShown = false;
+
         try
         {
             _signedInAccount = await _authService.SignInAsync(async message =>
@@ -376,6 +378,34 @@ public partial class MainWindow : Window
                 {
                     AccountStatusText.Text = message;
                     SignInButton.Content = "WAITING FOR SIGN-IN...";
+
+                    // MSAL device-code flow does not open a browser by itself.
+                    // Open the official Microsoft device-login page when the code arrives.
+                    if (!deviceCodePromptShown &&
+                        message.Contains("code", StringComparison.OrdinalIgnoreCase) &&
+                        message.Contains("http", StringComparison.OrdinalIgnoreCase))
+                    {
+                        deviceCodePromptShown = true;
+
+                        try
+                        {
+                            Process.Start(new ProcessStartInfo
+                            {
+                                FileName = "https://microsoft.com/devicelogin",
+                                UseShellExecute = true
+                            });
+                        }
+                        catch
+                        {
+                            // The code is still shown below so the user can open the page manually.
+                        }
+
+                        MessageBox.Show(
+                            message + "\\n\\nIf the browser did not open, go to https://microsoft.com/devicelogin and enter the code shown above.",
+                            "Sign in to Microsoft",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
                 });
             });
 
