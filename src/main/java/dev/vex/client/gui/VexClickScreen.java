@@ -16,6 +16,7 @@ public final class VexClickScreen extends Screen {
     private int panelWidth;
     private boolean compact;
     private long openedAt;
+    private int[][] buttonBounds = new int[0][0];
 
     private final Screen parent;
 
@@ -90,6 +91,17 @@ public final class VexClickScreen extends Screen {
         }).dimensions(firstX, animationY, innerWidth, 27).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("DONE  /  BACK"), button -> close())
                 .dimensions(firstX, doneY, innerWidth, 24).build());
+        buttonBounds = new int[][] {
+                {firstX, firstY, columnWidth, 27},
+                {secondX, firstY, columnWidth, 27},
+                {firstX, secondRowY, columnWidth, 27},
+                {secondX, secondRowY, columnWidth, 27},
+                {firstX, performanceY, innerWidth, 27},
+                {firstX, modsY, innerWidth, 27},
+                {firstX, hudEditorY, innerWidth, 27},
+                {firstX, animationY, innerWidth, 27},
+                {firstX, doneY, innerWidth, 24}
+        };
     }
 
     private ButtonWidget toggleButton(Text label, int x, int y, int buttonWidth,
@@ -149,6 +161,22 @@ public final class VexClickScreen extends Screen {
                 panelLeft + 20, panelTop + 378, 0xFFAA9BBF);
 
         super.render(context, mouseX, mouseY, delta);
+
+        // Thin purple outline gives buttons a client-style hover response
+        // without replacing Minecraft's native click and focus handling.
+        for (int[] bounds : buttonBounds) {
+            int x = bounds[0];
+            int y = bounds[1];
+            int w = bounds[2];
+            int h = bounds[3];
+            if (mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h) {
+                int glow = 0xFFE0C8FF;
+                context.fill(x, y, x + w, y + 1, glow);
+                context.fill(x, y + h - 1, x + w, y + h, glow);
+                context.fill(x, y, x + 1, y + h, glow);
+                context.fill(x + w - 1, y, x + w, y + h, glow);
+            }
+        }
         context.getMatrices().popMatrix();
     }
 
