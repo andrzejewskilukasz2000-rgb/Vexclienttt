@@ -182,10 +182,14 @@
                     <Border Grid.Column="1" Background="#171C27" CornerRadius="14" Padding="22" Margin="9,0,0,0" BorderBrush="#252F40" BorderThickness="1">
                         <StackPanel>
                             <TextBlock Text="ACCOUNT" Foreground="#8994A8" FontSize="10" FontWeight="Bold"/>
-                            <TextBlock Text="Not signed in" FontSize="20" FontWeight="SemiBold" Margin="0,9,0,4"/>
+                            <TextBlock x:Name="AccountNameText" Text="Not signed in" FontSize="20" FontWeight="SemiBold" Margin="0,9,0,4"/>
                             <TextBlock Text="Microsoft account connection" Foreground="#8994A8" FontSize="12"/>
-                            <TextBlock Text="No account connected. Sign-in will use Microsoft authorization."
+                            <TextBlock x:Name="AccountStatusText" Text="Sign in to verify your Minecraft Java account."
                                        Foreground="#64748B" FontSize="11" TextWrapping="Wrap" Margin="0,13,0,0"/>
+                            <Button x:Name="SignInButton" Content="SIGN IN WITH MICROSOFT"
+                                    Click="SignInButton_Click" Margin="0,14,0,0" Padding="13,10"
+                                    Background="#263447" Foreground="White" BorderThickness="0"
+                                    FontWeight="Bold" Cursor="Hand"/>
                         </StackPanel>
                     </Border>
                 </Grid>
