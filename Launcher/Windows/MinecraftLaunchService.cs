@@ -91,7 +91,7 @@ public sealed class MinecraftLaunchService
 
             var arguments = new List<string>();
             var baseJvm = GetArgumentArray(baseDocument.RootElement, "jvm");
-            var profileJvm = profileDocument is null ? [] : GetArgumentArray(profileDocument.RootElement, "jvm");
+            var profileJvm = profileDocument is null ? Array.Empty<JsonElement>() : GetArgumentArray(profileDocument.RootElement, "jvm");
             var jvmArguments = profileDocument is null
                 ? baseJvm
                 : baseJvm.Concat(profileJvm).ToArray();
@@ -114,7 +114,7 @@ public sealed class MinecraftLaunchService
             arguments.Add(mainClass);
 
             var baseGame = GetArgumentArray(baseDocument.RootElement, "game");
-            var profileGame = profileDocument is null ? [] : GetArgumentArray(profileDocument.RootElement, "game");
+            var profileGame = profileDocument is null ? Array.Empty<JsonElement>() : GetArgumentArray(profileDocument.RootElement, "game");
             var gameArguments = profileDocument is null
                 ? baseGame
                 : baseGame.Concat(profileGame).ToArray();
@@ -175,13 +175,21 @@ public sealed class MinecraftLaunchService
 
         foreach (var library in libraries.EnumerateArray())
         {
-            if (!IsAllowed(library) ||
-                !library.TryGetProperty("downloads", out var downloads) ||
-                !downloads.TryGetProperty("artifact", out var artifact) ||
-                !artifact.TryGetProperty("path", out var pathElement))
+            if (!IsAllowed(library))
                 continue;
 
-            var relativePath = pathElement.GetString();
+            string? relativePath = null;
+            if (library.TryGetProperty("downloads", out var downloads) &&
+                downloads.TryGetProperty("artifact", out var artifact) &&
+                artifact.TryGetProperty("path", out var pathElement))
+            {
+                relativePath = pathElement.GetString();
+            }
+            else if (library.TryGetProperty("name", out var nameElement))
+            {
+                relativePath = GetMavenLibraryPath(nameElement.GetString());
+            }
+
             if (string.IsNullOrWhiteSpace(relativePath))
                 continue;
 
@@ -198,6 +206,32 @@ public sealed class MinecraftLaunchService
         }
 
         return entries;
+    }
+
+    private static string? GetMavenLibraryPath(string? coordinate)
+    {
+        if (string.IsNullOrWhiteSpace(coordinate))
+            return null;
+
+        var extension = "jar";
+        var atIndex = coordinate.IndexOf('@');
+        if (atIndex >= 0)
+        {
+            extension = coordinate[(atIndex + 1)..];
+            coordinate = coordinate[..atIndex];
+        }
+
+        var parts = coordinate.Split(':');
+        if (parts.Length < 3 || parts.Length > 4 ||
+            parts.Any(string.IsNullOrWhiteSpace) ||
+            extension.Contains('/') || extension.Contains('\\'))
+            return null;
+
+        var groupPath = parts[0].Replace('.', '/');
+        var artifact = parts[1];
+        var version = parts[2];
+        var classifier = parts.Length == 4 ? "-" + parts[3] : string.Empty;
+        return $"{groupPath}/{artifact}/{version}/{artifact}-{version}{classifier}.{extension}";
     }
 
     private static bool IsAllowed(JsonElement item) =>
