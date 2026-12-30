@@ -74,7 +74,7 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="VEX CLIENT" FontSize="16" FontWeight="Bold" LetterSpacing="1"/>
+                            <TextBlock Text="VEX CLIENT" FontSize="16" FontWeight="Bold"/>
                             <TextBlock Text="MINECRAFT LAUNCHER" FontSize="9" Foreground="#718096" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
@@ -134,7 +134,7 @@
                                        Foreground="#B4C0D0" FontSize="13" Margin="0,9,0,22"/>
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="PlayButton" Content="LAUNCH MINECRAFT  →" Style="{StaticResource PrimaryButton}" Click="PlayButton_Click"/>
-                                <TextBlock Text="  Account sign-in is the next setup step" Foreground="#8B9AAF" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <TextBlock Text="  Secure Microsoft sign-in planned" Foreground="#8B9AAF" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Grid>
@@ -150,8 +150,12 @@
                             <TextBlock Text="GAME PROFILE" Foreground="#8994A8" FontSize="10" FontWeight="Bold"/>
                             <TextBlock Text="Minecraft 1.21.4" FontSize="20" FontWeight="SemiBold" Margin="0,9,0,4"/>
                             <TextBlock Text="Java Edition  •  Fabric profile planned" Foreground="#8994A8" FontSize="12"/>
-                            <TextBlock Text="Profile selector will be enabled after version management is added."
-                                       Foreground="#64748B" FontSize="11" TextWrapping="Wrap" Margin="0,13,0,0"/>
+                            <TextBlock Text="Minecraft folder" Foreground="#8994A8" FontSize="11" Margin="0,12,0,4"/>
+                            <TextBlock x:Name="GameDirectoryText" Text="Searching for game folder..." Foreground="#CBD5E1" FontSize="11" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Content="Choose folder" Click="ChooseFolder_Click" Padding="12,7" Background="#263447" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                                <Button Content="Open folder" Click="OpenFolder_Click" Padding="12,7" Margin="8,0,0,0" Background="#263447" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="1" Background="#171C27" CornerRadius="14" Padding="22" Margin="9,0,0,0" BorderBrush="#252F40" BorderThickness="1">
@@ -159,7 +163,7 @@
                             <TextBlock Text="ACCOUNT" Foreground="#8994A8" FontSize="10" FontWeight="Bold"/>
                             <TextBlock Text="Not signed in" FontSize="20" FontWeight="SemiBold" Margin="0,9,0,4"/>
                             <TextBlock Text="Microsoft account connection" Foreground="#8994A8" FontSize="12"/>
-                            <TextBlock Text="Secure Microsoft OAuth sign-in will be added next."
+                            <TextBlock Text="No account connected. Sign-in will use Microsoft authorization."
                                        Foreground="#64748B" FontSize="11" TextWrapping="Wrap" Margin="0,13,0,0"/>
                         </StackPanel>
                     </Border>
