@@ -124,8 +124,8 @@ public final class VexClickScreen extends Screen {
         float eased = 1.0F - (float) Math.pow(1.0F - progress, 3.0F);
         double slideOffset = (1.0F - eased) * 16.0F;
 
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0, slideOffset, 0.0);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(0.0F, (float) slideOffset);
 
         // Soft purple frame with a moving highlight during the entrance.
         context.fill(panelLeft - 1, panelTop - 1, panelLeft + panelWidth + 1, bottom + 1, 0xFF5C3A86);
@@ -149,7 +149,7 @@ public final class VexClickScreen extends Screen {
                 panelLeft + 20, panelTop + 378, 0xFFAA9BBF);
 
         super.render(context, mouseX, mouseY, delta);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
 
     @Override
