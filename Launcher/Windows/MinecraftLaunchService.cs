@@ -10,7 +10,8 @@ public sealed record MinecraftAccount(
     string PlayerUuid,
     string MinecraftAccessToken,
     string ClientId,
-    string? XboxUserId = null);
+    string? XboxUserId = null,
+    string UserType = "msa");
 
 public sealed class MinecraftLaunchService
 {
@@ -30,8 +31,9 @@ public sealed class MinecraftLaunchService
         if (string.IsNullOrWhiteSpace(account.PlayerName) ||
             string.IsNullOrWhiteSpace(account.PlayerUuid) ||
             string.IsNullOrWhiteSpace(account.MinecraftAccessToken) ||
-            string.IsNullOrWhiteSpace(account.ClientId))
-            throw new InvalidOperationException("A verified Microsoft/Minecraft account is required before launching.");
+            (account.UserType == "msa" && string.IsNullOrWhiteSpace(account.ClientId)) ||
+            (account.UserType != "msa" && account.UserType != "legacy"))
+            throw new InvalidOperationException("A valid Microsoft or offline test profile is required before launching.");
 
         var baseVersionDirectory = Path.Combine(gameDirectory, "versions", baseVersion);
         var baseMetadataPath = Path.Combine(baseVersionDirectory, baseVersion + ".json");
@@ -81,7 +83,7 @@ public sealed class MinecraftLaunchService
                 ["auth_access_token"] = account.MinecraftAccessToken,
                 ["clientid"] = account.ClientId,
                 ["auth_xuid"] = account.XboxUserId ?? string.Empty,
-                ["user_type"] = "msa",
+                ["user_type"] = account.UserType,
                 ["version_type"] = "release",
                 ["natives_directory"] = nativesDirectory,
                 ["library_directory"] = Path.Combine(gameDirectory, "libraries"),
