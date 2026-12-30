@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Screen.class)
 public abstract class ClientMenuMixin {
+    private long vex$openedAt = System.nanoTime();
+
     @Inject(method = "render", at = @At("TAIL"))
     private void vex$renderClientFrame(DrawContext context, int mouseX, int mouseY,
                                        float delta, CallbackInfo ci) {
@@ -68,5 +70,12 @@ public abstract class ClientMenuMixin {
                 12, height - 14, 0xFFCABCE4);
         context.drawTextWithShadow(client.textRenderer, "UI MOTION",
                 Math.max(12, width - 66), height - 14, accent);
+
+        // Soft entrance fade when opening the world/server browser.
+        float elapsed = (System.nanoTime() - vex$openedAt) / 1_000_000_000.0f;
+        int fadeAlpha = Math.max(0, Math.min(112, (int) (112 * (1.0f - elapsed / 0.42f))));
+        if (fadeAlpha > 0) {
+            context.fill(0, 0, width, height, fadeAlpha << 24);
+        }
     }
 }
