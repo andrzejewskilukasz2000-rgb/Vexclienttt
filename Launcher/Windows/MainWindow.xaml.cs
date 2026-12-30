@@ -7,12 +7,31 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace VexClient.Launcher;
 
 public partial class MainWindow : Window
 {
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MemoryStatusEx
+    {
+        public uint Length;
+        public uint MemoryLoad;
+        public ulong TotalPhysicalMemory;
+        public ulong AvailablePhysicalMemory;
+        public ulong TotalPageFile;
+        public ulong AvailablePageFile;
+        public ulong TotalVirtual;
+        public ulong AvailableVirtual;
+        public ulong AvailableExtendedVirtual;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
+
     private const string VersionManifestUrl = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     private const string FabricMetaUrl = "https://meta.fabricmc.net/v2";
     private const string VexModpackVersion = "1.21.11";
@@ -41,7 +60,8 @@ public partial class MainWindow : Window
                 ".minecraft");
 
         RefreshGameDirectory();
-        SelectComboItemByTag(RamComboBox, _settings.RamMb.ToString(), "4096");
+        SelectComboItemByTag(RamComboBox, _settings.RamMb.ToString(), "0");
+        UpdateRamRecommendationText();
         SelectComboItemByTag(OptimizationProfileComboBox, _settings.OptimizationProfile, "Balanced");
         StartupFullscreenCheckBox.IsChecked = _settings.StartLauncherFullscreen;
         Loaded += async (_, _) =>
@@ -535,7 +555,7 @@ public partial class MainWindow : Window
                 profileDirectory,
                 _signedInAccount,
                 fabricProfileId,
-                maxMemoryMb: _settings.RamMb,
+                maxMemoryMb: ResolveRamAllocationMb(),
                 optimizationProfile: _settings.OptimizationProfile);
 
             InstallStatusText.Text = $"Minecraft {version} started successfully.";
@@ -613,6 +633,8 @@ public partial class MainWindow : Window
         }
     }
 
+    private void RamComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateRamRecommendationText();
+
     private void SaveSettings_Click(object sender, RoutedEventArgs e)
     {
         if (RamComboBox.SelectedItem is ComboBoxItem ramItem &&
@@ -626,7 +648,53 @@ public partial class MainWindow : Window
         _settings.StartLauncherFullscreen = StartupFullscreenCheckBox.IsChecked == true;
         _settings.Save();
         SettingsStatusText.Text = "Settings saved. Memory and optimization apply on the next launch.";
-        OptimizationStatusText.Text = $"Saved {_settings.OptimizationProfile} profile with {_settings.RamMb / 1024.0:0.#} GB maximum RAM.";
+        OptimizationStatusText.Text = $"Saved {_settings.OptimizationProfile} profile with {ResolveRamAllocationMb() / 1024.0:0.#} GB maximum RAM.";
+    }
+
+
+    private static ulong GetTotalPhysicalMemoryBytes()
+    {
+        var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf<MemoryStatusEx>() };
+        if (!GlobalMemoryStatusEx(ref status) || status.TotalPhysicalMemory == 0)
+            throw new InvalidOperationException("Windows could not report the installed system memory.");
+        return status.TotalPhysicalMemory;
+    }
+
+    private int ResolveRamAllocationMb()
+    {
+        if (_settings.RamMb >= 2048)
+            return Math.Clamp(_settings.RamMb, 2048, 12288);
+
+        var totalGb = GetTotalPhysicalMemoryBytes() / 1024d / 1024d / 1024d;
+        var recommendedGb = totalGb switch
+        {
+            <= 8 => 3,
+            <= 12 => 4,
+            <= 16 => 6,
+            <= 24 => 8,
+            _ => (int)Math.Min(12, Math.Floor(totalGb - 8))
+        };
+        return Math.Clamp(recommendedGb * 1024, 2048, 12288);
+    }
+
+    private void UpdateRamRecommendationText()
+    {
+        if (RamRecommendationText is null)
+            return;
+
+        try
+        {
+            var totalGb = GetTotalPhysicalMemoryBytes() / 1024d / 1024d / 1024d;
+            var selectedAuto = RamComboBox.SelectedItem is ComboBoxItem item && item.Tag?.ToString() == "0";
+            var allocatedGb = selectedAuto ? ResolveRamAllocationMb() / 1024d : _settings.RamMb / 1024d;
+            RamRecommendationText.Text = selectedAuto
+                ? $"Auto detected {totalGb:0.#} GB system RAM. Vex will allocate {allocatedGb:0.#} GB and leave the rest for Windows."
+                : $"Detected {totalGb:0.#} GB system RAM. Manual allocation applies on next launch.";
+        }
+        catch
+        {
+            RamRecommendationText.Text = "Automatic memory detection is unavailable. Choose a manual RAM limit.";
+        }
     }
 
     private async void SearchMods_Click(object sender, RoutedEventArgs e) => await SearchModsAsync();
