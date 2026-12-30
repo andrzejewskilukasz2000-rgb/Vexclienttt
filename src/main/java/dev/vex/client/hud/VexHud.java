@@ -29,14 +29,19 @@ public final class VexHud {
         int ping = client.player.networkHandler == null ? 0
                 : client.player.networkHandler.getPlayerListEntry(client.player.getUuid()) == null ? 0
                 : client.player.networkHandler.getPlayerListEntry(client.player.getUuid()).getLatency();
-        context.drawTextWithShadow(client.textRenderer,
-                Formatting.GRAY + "PING " + Formatting.WHITE + ping + "ms",
-                x, y + 24, 0xFFFFFFFF);
+        if (VexClient.isPingEnabled()) {
+            context.drawTextWithShadow(client.textRenderer,
+                    Formatting.GRAY + "PING " + Formatting.WHITE + ping + "ms",
+                    x, row, 0xFFFFFFFF);
+            row += 12;
+        }
 
-        context.drawTextWithShadow(client.textRenderer,
-                Formatting.GRAY + "XYZ " + Formatting.WHITE
-                        + String.format("%.1f %.1f %.1f",
-                        client.player.getX(), client.player.getY(), client.player.getZ()),
-                x, y + 36, 0xFFFFFFFF);
+        if (VexClient.areCoordinatesEnabled()) {
+            context.drawTextWithShadow(client.textRenderer,
+                    Formatting.GRAY + "XYZ " + Formatting.WHITE
+                            + String.format("%.1f %.1f %.1f",
+                            client.player.getX(), client.player.getY(), client.player.getZ()),
+                    x, row, 0xFFFFFFFF);
+        }
     }
 }
