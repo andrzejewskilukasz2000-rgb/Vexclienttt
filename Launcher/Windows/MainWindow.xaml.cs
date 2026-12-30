@@ -8,6 +8,8 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Win32;
 
 namespace VexClient.Launcher;
@@ -493,6 +495,26 @@ public partial class MainWindow : Window
         }
     }
 
+    private void UseOfflineAccount_Click(object sender, RoutedEventArgs e)
+    {
+        var playerName = OfflineUsernameTextBox.Text.Trim();
+        if (playerName.Length < 3 || playerName.Length > 16 ||
+            playerName.Any(character => !char.IsAsciiLetterOrDigit(character) && character != '_'))
+        {
+            AccountStatusText.Text = "Use 3-16 characters: A-Z, 0-9 or underscore.";
+            MessageBox.Show("Offline test names must be 3-16 characters and contain only letters, numbers or underscores.",
+                "Vex Client offline account", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var hash = MD5.HashData(Encoding.UTF8.GetBytes("OfflinePlayer:" + playerName));
+        var offlineUuid = new Guid(hash).ToString("N");
+        _signedInAccount = new MinecraftAccount(playerName, offlineUuid, "0", "0", null, "legacy");
+        AccountNameText.Text = playerName + "  •  OFFLINE";
+        AccountStatusText.Text = "Offline test profile active. Singleplayer/local testing only; online authentication is not provided.";
+        SignInButton.Content = "SWITCH TO MICROSOFT ACCOUNT";
+        SignInButton.IsEnabled = true;
+    }
     private async void PlayButton_Click(object sender, RoutedEventArgs e)
     {
         if (_launching)
@@ -500,9 +522,9 @@ public partial class MainWindow : Window
 
         if (_signedInAccount is null)
         {
-            AccountStatusText.Text = "Sign in with Microsoft before launching Minecraft.";
+            AccountStatusText.Text = "Choose a Microsoft account or create an offline test profile.";
             MessageBox.Show(
-                "Connect the Microsoft account that owns Minecraft Java Edition, then press PLAY again.",
+                "Connect a Microsoft account or choose an offline test profile before launching Minecraft.",
                 "Vex Client",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
