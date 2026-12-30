@@ -187,7 +187,7 @@
                                                    Foreground="#D7F2FF" FontSize="10" Margin="0,2,0,0"/>
                                     </StackPanel>
                                     <TextBlock Text="✓" Foreground="#38BDF8" FontSize="17" FontWeight="Bold"
-                                               VerticalAlignment="Center" Margin="Auto,0,0,0"/>
+                                               VerticalAlignment="Center" Margin="8,0,0,0"/>
                                 </StackPanel>
                             </Border>
                             <TextBlock x:Name="VersionStatusText" Text="Loading official Minecraft versions..."
