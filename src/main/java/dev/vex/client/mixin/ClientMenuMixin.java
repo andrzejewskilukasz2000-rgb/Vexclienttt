@@ -3,7 +3,6 @@ package dev.vex.client.mixin;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -11,12 +10,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Adds Vex client chrome to the vanilla world and multiplayer selection screens.
- * Vanilla widgets remain intact and clickable; this layer only adds visual framing.
+ * Vanilla widgets remain intact and clickable.
  */
 @Mixin(Screen.class)
 public abstract class ClientMenuMixin {
-    private long vex$openedAt = System.nanoTime();
-
     @Inject(method = "render", at = @At("TAIL"))
     private void vex$renderClientFrame(DrawContext context, int mouseX, int mouseY,
                                        float delta, CallbackInfo ci) {
@@ -70,12 +67,5 @@ public abstract class ClientMenuMixin {
                 12, height - 14, 0xFFCABCE4);
         context.drawTextWithShadow(client.textRenderer, "UI MOTION",
                 Math.max(12, width - 66), height - 14, accent);
-
-        // Soft entrance fade when opening the world/server browser.
-        float elapsed = (System.nanoTime() - vex$openedAt) / 1_000_000_000.0f;
-        int fadeAlpha = Math.max(0, Math.min(112, (int) (112 * (1.0f - elapsed / 0.42f))));
-        if (fadeAlpha > 0) {
-            context.fill(0, 0, width, height, fadeAlpha << 24);
-        }
     }
 }
