@@ -69,7 +69,11 @@ public final class VexHudScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(selectedElementLabel(), button -> {
             selectedHudElement = (selectedHudElement + 1) % 5;
             button.setMessage(selectedElementLabel());
-        }).dimensions(left, moveY, innerWidth, 26).build());
+        }).dimensions(left, moveY, buttonWidth, 26).build());
+        addDrawableChild(ButtonWidget.builder(accentLabel(), button -> {
+            VexClient.cycleHudAccent();
+            button.setMessage(accentLabel());
+        }).dimensions(right, moveY, buttonWidth, 26).build());
 
         int moveGap = 6;
         int moveWidth = (innerWidth - moveGap * 3) / 4;
