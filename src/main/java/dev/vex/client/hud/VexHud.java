@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import java.util.List;
 
 public final class VexHud {
+    private static final long MODULE_ENTERED_AT = System.currentTimeMillis();
     private VexHud() {}
 
     public static void register() {
@@ -23,9 +24,20 @@ public final class VexHud {
                 client.textRenderer.getWidth(label) + 16);
         int safeX = Math.max(5, Math.min(x, client.getWindow().getScaledWidth() - width - 5));
         int safeY = Math.max(5, Math.min(y, client.getWindow().getScaledHeight() - 18));
-        context.fill(safeX - 1, safeY - 2, safeX + width, safeY + 13, 0xB80D0917);
-        context.fill(safeX - 1, safeY - 2, safeX + 1, safeY + 13, VexClient.getHudAccent());
-        context.drawTextWithShadow(client.textRenderer, label, safeX + 5, safeY, textColor);
+
+        // Short ease-out entrance: cards glide in and fade without affecting game input.
+        long elapsed = Math.max(0L, System.currentTimeMillis() - MODULE_ENTERED_AT);
+        float progress = Math.min(1.0F, elapsed / 280.0F);
+        float eased = 1.0F - (1.0F - progress) * (1.0F - progress);
+        int slide = Math.round((1.0F - eased) * 9.0F);
+        int alpha = Math.round(eased * 255.0F);
+        int background = (Math.round(0xB8 * eased) << 24) | 0x000D0917;
+        int accent = (alpha << 24) | (VexClient.getHudAccent() & 0x00FFFFFF);
+        int foreground = (alpha << 24) | (textColor & 0x00FFFFFF);
+
+        context.fill(safeX - 1 + slide, safeY - 2, safeX + width + slide, safeY + 13, background);
+        context.fill(safeX - 1 + slide, safeY - 2, safeX + 1 + slide, safeY + 13, accent);
+        context.drawTextWithShadow(client.textRenderer, label, safeX + 5 + slide, safeY, foreground);
     }
 
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
