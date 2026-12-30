@@ -118,7 +118,7 @@
                         </Border>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="VEX CLIENT" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
-                            <TextBlock Text="MINECRAFT LAUNCHER" FontSize="9" Foreground="#64748B" Margin="0,3,0,0"/>
+                            <TextBlock Text="CUSTOM JAVA EXPERIENCE" FontSize="8" Foreground="#38BDF8" Margin="0,3,0,0"/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="WORKSPACE" Foreground="#526176" FontSize="9" FontWeight="Bold" Margin="9,0,0,9"/>
@@ -349,7 +349,8 @@
                                 <TextBlock Text="MEMORY ALLOCATION" Foreground="#7DD3FC" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="Maximum RAM for Minecraft" FontSize="16" FontWeight="SemiBold" Margin="0,7,0,4"/>
                                 <TextBlock Text="Choose a sensible limit. Leaving memory for Windows and other apps helps stability." Foreground="#8492A6" FontSize="11" TextWrapping="Wrap"/>
-                                <ComboBox x:Name="RamComboBox" Style="{StaticResource DarkCombo}" Margin="0,13,0,0" Width="220" HorizontalAlignment="Left">
+                                <ComboBox x:Name="RamComboBox" Style="{StaticResource DarkCombo}" Margin="0,13,0,0" Width="220" HorizontalAlignment="Left" SelectionChanged="RamComboBox_SelectionChanged">
+                                    <ComboBoxItem Content="Auto (recommended)" Tag="0"/>
                                     <ComboBoxItem Content="2 GB" Tag="2048"/>
                                     <ComboBoxItem Content="3 GB" Tag="3072"/>
                                     <ComboBoxItem Content="4 GB" Tag="4096"/>
@@ -357,6 +358,7 @@
                                     <ComboBoxItem Content="6 GB" Tag="6144"/>
                                     <ComboBoxItem Content="8 GB" Tag="8192"/>
                                 </ComboBox>
+                                <TextBlock x:Name="RamRecommendationText" Text="Detecting system memory..." Foreground="#7DD3FC" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0"/>
                                 <Border Height="1" Background="#263345" Margin="0,20,0,18"/>
                                 <TextBlock Text="LAUNCHER WINDOW" Foreground="#7DD3FC" FontSize="10" FontWeight="Bold"/>
                                 <CheckBox x:Name="StartupFullscreenCheckBox" Content="Open Vex Client in fullscreen" Foreground="#E2E8F0" FontSize="12" Margin="0,12,0,0"/>
