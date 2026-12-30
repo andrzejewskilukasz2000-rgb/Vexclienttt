@@ -1,11 +1,11 @@
 <Window x:Class="VexClient.Launcher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Vex Client" Height="1000" Width="1280"
-        MinHeight="820" MinWidth="1080"
+        Title="Vex Client" Height="760" Width="1120"
+        MinHeight="620" MinWidth="900"
         WindowStartupLocation="CenterScreen"
         Background="#0B0E14" Foreground="#F4F7FB"
-        FontFamily="Segoe UI" ResizeMode="CanResize">
+        FontFamily="Segoe UI" ResizeMode="CanResize" PreviewKeyDown="MainWindow_PreviewKeyDown">
     <Window.Resources>
         <Style x:Key="NavButton" TargetType="Button">
             <Setter Property="Foreground" Value="#AAB4C5"/>
