@@ -1,0 +1,72 @@
+package dev.vex.client.mixin;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Adds Vex client chrome to the vanilla world and multiplayer selection screens.
+ * Vanilla widgets remain intact and clickable; this layer only adds visual framing.
+ */
+@Mixin(Screen.class)
+public abstract class ClientMenuMixin {
+    @Inject(method = "render", at = @At("TAIL"))
+    private void vex$renderClientFrame(DrawContext context, int mouseX, int mouseY,
+                                       float delta, CallbackInfo ci) {
+        Screen screen = (Screen) (Object) this;
+        String screenName = screen.getClass().getSimpleName();
+        boolean multiplayer = screenName.equals("MultiplayerScreen");
+        boolean worlds = screenName.equals("SelectWorldScreen");
+        if (!multiplayer && !worlds) return;
+
+        MinecraftClient client = MinecraftClient.getInstance();
+        int width = screen.width;
+        int height = screen.height;
+        long now = System.nanoTime();
+        float wave = (float) ((Math.sin(now / 650_000_000.0) + 1.0) * 0.5);
+        int accent = 0xFF000000 | (0x8B + (int)(wave * 45) << 16)
+                | (0x5C + (int)(wave * 35) << 8) | 0xF6;
+
+        // Slim top navigation bar and animated accent.
+        context.fill(0, 0, width, 34, 0xE90B0912);
+        context.fill(0, 33, width, 35, 0xFF251638);
+        int lineWidth = 90 + (int)(wave * Math.max(0, width - 110));
+        context.fill(0, 33, Math.min(width, lineWidth), 35, accent);
+        context.drawTextWithShadow(client.textRenderer, "VEX", 14, 8, 0xFFFFFFFF);
+        context.drawTextWithShadow(client.textRenderer, "CLIENT", 43, 8, 0xFFBFA2FF);
+        context.drawTextWithShadow(client.textRenderer,
+                multiplayer ? "SERVER BROWSER" : "WORLD LIBRARY",
+                112, 8, 0xFFE7DDF8);
+        context.drawTextWithShadow(client.textRenderer, "1.21.11  /  FABRIC",
+                Math.max(12, width - 112), 12, 0xFFB9A8D0);
+
+        // A compact branded rail, kept clear of the vanilla interactive area.
+        int railRight = Math.min(132, Math.max(0, width / 5));
+        if (railRight > 0) {
+            context.fill(0, 35, railRight, height - 22, 0x65100B1B);
+            context.fill(0, 35, 2, height - 22, 0xFF8B5CF6);
+            context.drawTextWithShadow(client.textRenderer, "VEX MENU", 12, 52, 0xFFCABCE4);
+            context.fill(12, 69, Math.max(13, railRight - 12), 70, 0x805B4778);
+            context.drawTextWithShadow(client.textRenderer,
+                    multiplayer ? "PLAY ONLINE" : "YOUR WORLDS",
+                    12, 82, 0xFFFFFFFF);
+            context.drawTextWithShadow(client.textRenderer, "PURPLE EDITION",
+                    12, 98, 0xFFAA91D8);
+        }
+
+        // Footer status strip.
+        context.fill(0, height - 22, width, height, 0xD90B0912);
+        context.fill(0, height - 22, width, height - 21, 0xFF39234F);
+        context.drawTextWithShadow(client.textRenderer,
+                multiplayer ? "VEX NETWORK HUB  •  CHOOSE A SERVER"
+                            : "VEX WORLD SELECTOR  •  YOUR ADVENTURE STARTS HERE",
+                12, height - 14, 0xFFCABCE4);
+        context.drawTextWithShadow(client.textRenderer, "UI MOTION",
+                Math.max(12, width - 66), height - 14, accent);
+    }
+}
