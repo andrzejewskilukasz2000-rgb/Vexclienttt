@@ -26,7 +26,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#1B2838"/>
+                                <Setter TargetName="Root" Property="Background" Value="#2B1D3D"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
@@ -39,7 +39,7 @@
         </Style>
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Foreground" Value="#06111A"/>
-            <Setter Property="Background" Value="#38BDF8"/>
+            <Setter Property="Background" Value="#A78BFA"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="23,14"/>
             <Setter Property="MinHeight" Value="49"/>
@@ -54,7 +54,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Root" Property="Background" Value="#7DD3FC"/>
+                                <Setter TargetName="Root" Property="Background" Value="#C4B5FD"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
@@ -71,7 +71,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="13,10"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="CaretBrush" Value="#38BDF8"/>
+            <Setter Property="CaretBrush" Value="#A78BFA"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style x:Key="DarkCombo" TargetType="ComboBox">
@@ -89,11 +89,11 @@
                         <Setter Property="Padding" Value="10,8"/>
                         <Style.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter Property="Background" Value="#25435A"/>
+                                <Setter Property="Background" Value="#493064"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#17364A"/>
-                                <Setter Property="Foreground" Value="#7DD3FC"/>
+                                <Setter Property="Background" Value="#3B2852"/>
+                                <Setter Property="Foreground" Value="#C4B5FD"/>
                             </Trigger>
                         </Style.Triggers>
                     </Style>
@@ -112,24 +112,24 @@
             <DockPanel Margin="17">
                 <StackPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal" Margin="4,8,0,38">
-                        <Border Width="39" Height="39" CornerRadius="12" Background="#12364A">
-                            <TextBlock Text="V" Foreground="#38BDF8" FontSize="26" FontWeight="Bold"
+                        <Border Width="39" Height="39" CornerRadius="12" Background="#302044">
+                            <TextBlock Text="V" Foreground="#A78BFA" FontSize="26" FontWeight="Bold"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="VEX CLIENT" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
-                            <TextBlock Text="CUSTOM JAVA EXPERIENCE" FontSize="8" Foreground="#38BDF8" Margin="0,3,0,0"/>
+                            <TextBlock Text="CUSTOM JAVA EXPERIENCE" FontSize="8" Foreground="#A78BFA" Margin="0,3,0,0"/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="WORKSPACE" Foreground="#526176" FontSize="9" FontWeight="Bold" Margin="9,0,0,9"/>
-                    <Button x:Name="HomeNavButton" Style="{StaticResource NavButton}" Content="⌂    Home" Background="#173044" Foreground="#EAF8FF" Click="NavigateHome_Click"/>
+                    <Button x:Name="HomeNavButton" Style="{StaticResource NavButton}" Content="⌂    Home" Background="#302044" Foreground="#EAF8FF" Click="NavigateHome_Click"/>
                     <Button x:Name="ModsNavButton" Style="{StaticResource NavButton}" Content="▦    Mods" Click="NavigateMods_Click"/>
                     <Button x:Name="SettingsNavButton" Style="{StaticResource NavButton}" Content="⚙    Settings" Click="NavigateSettings_Click"/>
                     <Button x:Name="OptimizationNavButton" Style="{StaticResource NavButton}" Content="↗    Optimization" Click="NavigateOptimization_Click"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Bottom" Margin="4,0,4,7">
                     <Border Height="1" Background="#202C3B" Margin="0,0,0,15"/>
-                    <TextBlock Text="VEX CLIENT" Foreground="#38BDF8" FontWeight="Bold" FontSize="10"/>
+                    <TextBlock Text="VEX CLIENT" Foreground="#A78BFA" FontWeight="Bold" FontSize="10"/>
                     <TextBlock Text="Early access • Windows x64" Foreground="#64748B" FontSize="10" Margin="0,4,0,0"/>
                     <TextBlock Text="F11  Fullscreen" Foreground="#64748B" FontSize="10" Margin="0,10,0,0"/>
                 </StackPanel>
@@ -146,7 +146,7 @@
                     </Grid.RowDefinitions>
                     <DockPanel Grid.Row="0" Margin="0,0,0,24">
                         <StackPanel>
-                            <TextBlock Text="YOUR GAME. YOUR RULES." Foreground="#38BDF8" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock Text="YOUR GAME. YOUR RULES." Foreground="#A78BFA" FontSize="10" FontWeight="Bold"/>
                             <TextBlock Text="Welcome to Vex." FontSize="30" FontWeight="Bold" Margin="0,7,0,0"/>
                             <TextBlock Text="Everything you need. Nothing you don't." Foreground="#8391A5" FontSize="13" Margin="0,5,0,0"/>
                         </StackPanel>
@@ -167,14 +167,14 @@
                             <Grid>
                                 <Grid.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                        <GradientStop Color="#17364B" Offset="0"/>
+                                        <GradientStop Color="#38234F" Offset="0"/>
                                         <GradientStop Color="#111D2B" Offset="0.55"/>
                                         <GradientStop Color="#11151F" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Grid.Background>
-                                <Ellipse Width="290" Height="290" Fill="#1A7399" Opacity="0.15" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,50,0"/>
+                                <Ellipse Width="290" Height="290" Fill="#8655C7" Opacity="0.15" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,50,0"/>
                                 <StackPanel VerticalAlignment="Center" Margin="34,0,0,0">
-                                    <TextBlock Text="MINECRAFT JAVA EDITION" Foreground="#7DD3FC" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Text="MINECRAFT JAVA EDITION" Foreground="#C4B5FD" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock Text="Ready when you are." FontSize="31" FontWeight="Bold" Margin="0,9,0,0"/>
                                     <TextBlock Text="Choose your profile, press play, and jump back in." Foreground="#B4C0D0" FontSize="12" Margin="0,7,0,17"/>
                                     <StackPanel Orientation="Horizontal">
@@ -200,37 +200,37 @@
                                             <DataTemplate><TextBlock Text="{Binding}" Foreground="#F4F7FB" Padding="2"/></DataTemplate>
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
-                                    <TextBlock x:Name="SelectedVersionText" Text="CURRENT VERSION: loading..." Foreground="#7DD3FC"
+                                    <TextBlock x:Name="SelectedVersionText" Text="CURRENT VERSION: loading..." Foreground="#C4B5FD"
                                                FontSize="11" FontWeight="Bold" Margin="0,9,0,0"/>
-                                    <Border x:Name="OfficialVexBadge" Background="#102F40" BorderBrush="#287DA2" BorderThickness="1"
+                                    <Border x:Name="OfficialVexBadge" Background="#261A38" BorderBrush="#7953B8" BorderThickness="1"
                                             CornerRadius="8" Padding="9,7" Margin="0,9,0,0" Visibility="Collapsed">
                                         <StackPanel Orientation="Horizontal">
-                                            <Border Width="22" Height="22" CornerRadius="6" Background="#38BDF8">
+                                            <Border Width="22" Height="22" CornerRadius="6" Background="#A78BFA">
                                                 <TextBlock Text="V" Foreground="#07131D" FontSize="15" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="VEX OFFICIAL PROFILE" Foreground="#7DD3FC" FontSize="9" FontWeight="Bold"/>
+                                                <TextBlock Text="VEX OFFICIAL PROFILE" Foreground="#C4B5FD" FontSize="9" FontWeight="Bold"/>
                                                 <TextBlock Text="Minecraft 1.21.11 • Fabric" Foreground="#D7F2FF" FontSize="9" Margin="0,2,0,0"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
                                     <TextBlock x:Name="VersionStatusText" Text="Loading official Minecraft versions..." Foreground="#8492A6" FontSize="10" Margin="0,7,0,0" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="InstallStatusText" Text="Choose a version to install." Foreground="#7DD3FC" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                    <Border Background="#102635" CornerRadius="8" Padding="10" Margin="0,10,0,0">
+                                    <TextBlock x:Name="InstallStatusText" Text="Choose a version to install." Foreground="#C4B5FD" FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                    <Border Background="#241832" CornerRadius="8" Padding="10" Margin="0,10,0,0">
                                         <StackPanel>
-                                            <TextBlock Text="VEX MODPACK" Foreground="#7DD3FC" FontSize="9" FontWeight="Bold"/>
+                                            <TextBlock Text="VEX MODPACK" Foreground="#C4B5FD" FontSize="9" FontWeight="Bold"/>
                                             <TextBlock x:Name="ModpackStatusText" Text="Available only for Minecraft 1.21.11" Foreground="#EAF8FF" FontSize="11" FontWeight="SemiBold" Margin="0,4,0,0"/>
                                             <Button x:Name="InstallProfileButton" Content="INSTALL SELECTED VERSION" Click="InstallProfile_Click"
-                                                    Margin="0,9,0,0" Padding="11,8" Background="#38BDF8" Foreground="#07131D"
+                                                    Margin="0,9,0,0" Padding="11,8" Background="#A78BFA" Foreground="#07131D"
                                                     FontWeight="Bold" FontSize="10" BorderThickness="0" Cursor="Hand" IsEnabled="False"/>
                                         </StackPanel>
                                     </Border>
                                     <TextBlock Text="GAME DIRECTORY" Foreground="#7F8DA2" FontSize="9" FontWeight="Bold" Margin="0,15,0,4"/>
                                     <TextBlock x:Name="GameDirectoryText" Text="Minecraft folder..." Foreground="#C7D2E0" FontSize="10" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="ProfileDirectoryText" Text="Profile folder..." Foreground="#7DD3FC" FontSize="9" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ProfileDirectoryText" Text="Profile folder..." Foreground="#C4B5FD" FontSize="9" Margin="0,5,0,0" TextWrapping="Wrap"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                        <Button Content="Choose folder" Click="ChooseFolder_Click" Padding="11,7" Background="#263447" Foreground="White" BorderThickness="0" Cursor="Hand" FontSize="10"/>
-                                        <Button Content="Open folder" Click="OpenFolder_Click" Padding="11,7" Margin="8,0,0,0" Background="#263447" Foreground="White" BorderThickness="0" Cursor="Hand" FontSize="10"/>
+                                        <Button Content="Choose folder" Click="ChooseFolder_Click" Padding="11,7" Background="#352746" Foreground="White" BorderThickness="0" Cursor="Hand" FontSize="10"/>
+                                        <Button Content="Open folder" Click="OpenFolder_Click" Padding="11,7" Margin="8,0,0,0" Background="#352746" Foreground="White" BorderThickness="0" Cursor="Hand" FontSize="10"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -243,7 +243,7 @@
                                                Foreground="#8492A6" FontSize="10" TextWrapping="Wrap" Margin="0,13,0,0"/>
                                     <Button x:Name="SignInButton" Click="SignInButton_Click" Margin="0,14,0,0" Padding="12,12"
                                             MinHeight="58" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                            Background="#202E40" Foreground="#FFFFFF" BorderThickness="1" BorderBrush="#38BDF8"
+                                            Background="#202E40" Foreground="#FFFFFF" BorderThickness="1" BorderBrush="#A78BFA"
                                             FontSize="11" FontWeight="Bold" Cursor="Hand">
                                         <TextBlock Text="SIGN IN WITH MICROSOFT" TextWrapping="Wrap" TextAlignment="Center"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFF"/>
@@ -273,7 +273,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Margin="0,0,0,22">
-                        <TextBlock Text="MODRINTH LIBRARY" Foreground="#38BDF8" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="MODRINTH LIBRARY" Foreground="#A78BFA" FontSize="10" FontWeight="Bold"/>
                         <TextBlock Text="Mods" FontSize="30" FontWeight="Bold" Margin="0,7,0,0"/>
                         <TextBlock Text="Find Fabric mods for your Vex profile. Search results come directly from Modrinth." Foreground="#8492A6" FontSize="12" Margin="0,5,0,0"/>
                     </StackPanel>
@@ -306,8 +306,8 @@
                                                     <ContentPresenter/>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
-                                                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#1A3548"/></Trigger>
-                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#1B2939"/></Trigger>
+                                                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#38264D"/></Trigger>
+                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="#30213F"/></Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Setter.Value>
@@ -324,9 +324,9 @@
                                         <StackPanel>
                                             <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="#F4F7FB"/>
                                             <TextBlock Text="{Binding Description}" FontSize="10" Foreground="#93A1B5" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                            <TextBlock Text="{Binding Downloads, StringFormat={}{0:N0} downloads}" FontSize="9" Foreground="#38BDF8" Margin="0,5,0,0"/>
+                                            <TextBlock Text="{Binding Downloads, StringFormat={}{0:N0} downloads}" FontSize="9" Foreground="#A78BFA" Margin="0,5,0,0"/>
                                         </StackPanel>
-                                        <TextBlock Grid.Column="1" Text="FABRIC" Foreground="#7DD3FC" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,5,0"/>
+                                        <TextBlock Grid.Column="1" Text="FABRIC" Foreground="#C4B5FD" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,5,0"/>
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -341,12 +341,12 @@
 
                 <Grid x:Name="SettingsView" Visibility="Collapsed">
                     <StackPanel>
-                        <TextBlock Text="PREFERENCES" Foreground="#38BDF8" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="PREFERENCES" Foreground="#A78BFA" FontSize="10" FontWeight="Bold"/>
                         <TextBlock Text="Settings" FontSize="30" FontWeight="Bold" Margin="0,7,0,0"/>
                         <TextBlock Text="Tune the launcher and game memory." Foreground="#8492A6" FontSize="12" Margin="0,5,0,24"/>
                         <Border Background="#131B27" CornerRadius="14" BorderBrush="#233143" BorderThickness="1" Padding="22">
                             <StackPanel>
-                                <TextBlock Text="MEMORY ALLOCATION" Foreground="#7DD3FC" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock Text="MEMORY ALLOCATION" Foreground="#C4B5FD" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="Maximum RAM for Minecraft" FontSize="16" FontWeight="SemiBold" Margin="0,7,0,4"/>
                                 <TextBlock Text="Choose a sensible limit. Leaving memory for Windows and other apps helps stability." Foreground="#8492A6" FontSize="11" TextWrapping="Wrap"/>
                                 <ComboBox x:Name="RamComboBox" Style="{StaticResource DarkCombo}" Margin="0,13,0,0" Width="220" HorizontalAlignment="Left" SelectionChanged="RamComboBox_SelectionChanged">
@@ -358,9 +358,9 @@
                                     <ComboBoxItem Content="6 GB" Tag="6144"/>
                                     <ComboBoxItem Content="8 GB" Tag="8192"/>
                                 </ComboBox>
-                                <TextBlock x:Name="RamRecommendationText" Text="Detecting system memory..." Foreground="#7DD3FC" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                                <TextBlock x:Name="RamRecommendationText" Text="Detecting system memory..." Foreground="#C4B5FD" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0"/>
                                 <Border Height="1" Background="#263345" Margin="0,20,0,18"/>
-                                <TextBlock Text="LAUNCHER WINDOW" Foreground="#7DD3FC" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock Text="LAUNCHER WINDOW" Foreground="#C4B5FD" FontSize="10" FontWeight="Bold"/>
                                 <CheckBox x:Name="StartupFullscreenCheckBox" Content="Open Vex Client in fullscreen" Foreground="#E2E8F0" FontSize="12" Margin="0,12,0,0"/>
                                 <Button Content="SAVE SETTINGS" Click="SaveSettings_Click" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,20,0,0"/>
                                 <TextBlock x:Name="SettingsStatusText" Text="Settings are stored locally on this PC." Foreground="#8492A6" FontSize="10" Margin="0,12,0,0"/>
@@ -371,12 +371,12 @@
 
                 <Grid x:Name="OptimizationView" Visibility="Collapsed">
                     <StackPanel>
-                        <TextBlock Text="PERFORMANCE" Foreground="#38BDF8" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="PERFORMANCE" Foreground="#A78BFA" FontSize="10" FontWeight="Bold"/>
                         <TextBlock Text="Optimization" FontSize="30" FontWeight="Bold" Margin="0,7,0,0"/>
                         <TextBlock Text="Pick a conservative Java profile for your play style." Foreground="#8492A6" FontSize="12" Margin="0,5,0,24"/>
                         <Border Background="#131B27" CornerRadius="14" BorderBrush="#233143" BorderThickness="1" Padding="22">
                             <StackPanel>
-                                <TextBlock Text="JAVA PERFORMANCE PROFILE" Foreground="#7DD3FC" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock Text="JAVA PERFORMANCE PROFILE" Foreground="#C4B5FD" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="Optimization preset" FontSize="16" FontWeight="SemiBold" Margin="0,7,0,4"/>
                                 <ComboBox x:Name="OptimizationProfileComboBox" Style="{StaticResource DarkCombo}" Width="250" HorizontalAlignment="Left" Margin="0,12,0,0">
                                     <ComboBoxItem Content="Balanced" Tag="Balanced"/>
@@ -385,13 +385,13 @@
                                 </ComboBox>
                                 <Border Background="#101722" CornerRadius="9" Padding="14" Margin="0,16,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="BALANCED" Foreground="#7DD3FC" FontSize="9" FontWeight="Bold"/>
+                                        <TextBlock Text="BALANCED" Foreground="#C4B5FD" FontSize="9" FontWeight="Bold"/>
                                         <TextBlock Text="Uses the G1 garbage collector with moderate pause targets. A good starting point for most systems." Foreground="#C0CAD8" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
                                     </StackPanel>
                                 </Border>
                                 <Border Background="#101722" CornerRadius="9" Padding="14" Margin="0,9,0,0">
                                     <StackPanel>
-                                        <TextBlock Text="PERFORMANCE" Foreground="#7DD3FC" FontSize="9" FontWeight="Bold"/>
+                                        <TextBlock Text="PERFORMANCE" Foreground="#C4B5FD" FontSize="9" FontWeight="Bold"/>
                                         <TextBlock Text="Uses the same stable collector with a slightly more aggressive pause target. Results depend on your PC, world and mods." Foreground="#C0CAD8" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,0"/>
                                     </StackPanel>
                                 </Border>
