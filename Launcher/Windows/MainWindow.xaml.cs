@@ -829,7 +829,7 @@ public partial class MainWindow : Window
         try
         {
             var installed = await _modrinthService.InstallVexPerformancePackAsync(
-                GetSelectedProfileDirectory(), VexModpackVersion, includeMotionBlur: true);
+                GetSelectedProfileDirectory(), VexModpackVersion, motionBlurOnly: true);
             ModsStatusText.Text = $"Performance pack and optional Motion Blur installed ({installed.Count} mods). Motion blur can reduce FPS; restart Minecraft to load it.";
         }
         catch (Exception ex)
