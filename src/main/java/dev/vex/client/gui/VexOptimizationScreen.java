@@ -37,9 +37,10 @@ public final class VexOptimizationScreen extends Screen {
 
         int innerLeft = panelLeft + 22;
         int innerWidth = panelWidth - 44;
-        int compactGap = height < 340 ? 34 : 43;
-        int buttonHeight = height < 340 ? 27 : 34;
-        int firstY = panelTop + 112;
+        int compactLayout = panelHeight < 330 ? 1 : 0;
+        int compactGap = panelHeight < 280 ? 28 : (compactLayout == 1 ? 32 : 43);
+        int buttonHeight = panelHeight < 280 ? 22 : (compactLayout == 1 ? 26 : 34);
+        int firstY = panelTop + (panelHeight < 280 ? 80 : (compactLayout == 1 ? 92 : 112));
 
         addDrawableChild(ButtonWidget.builder(Text.literal("BALANCED PROFILE"), button -> {
             status = VexOptimizations.applyBalanced();
@@ -74,33 +75,31 @@ public final class VexOptimizationScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "REAL MINECRAFT SETTINGS  /  REVERSIBLE",
                 panelLeft + 22, panelTop + 61, 0xFFAA9BBF);
 
-        int descriptionY = panelTop + 85;
-        context.drawTextWithShadow(textRenderer, "BALANCED",
-                panelLeft + 22, descriptionY, 0xFFE9DDF8);
-        context.drawTextWithShadow(textRenderer, "10 view • 6 simulation • reduced particles • fast clouds",
-                panelLeft + 22, descriptionY + 13, 0xFF9B8CAC);
-        context.drawTextWithShadow(textRenderer, "FPS BOOST",
-                panelLeft + 22, descriptionY + 42, 0xFFE9DDF8);
-        context.drawTextWithShadow(textRenderer, "8 view • 4 simulation • minimal particles • clouds off",
-                panelLeft + 22, descriptionY + 55, 0xFF9B8CAC);
-
+        if (panelHeight >= 280) {
+            context.drawTextWithShadow(textRenderer,
+                    textRenderer.trimToWidth("BALANCED  10 view / 6 simulation • reduced particles",
+                            panelWidth - 44),
+                    panelLeft + 22, panelTop + 82, 0xFF9B8CAC);
+            context.drawTextWithShadow(textRenderer,
+                    textRenderer.trimToWidth("FPS BOOST  8 view / 4 simulation • minimal effects",
+                            panelWidth - 44),
+                    panelLeft + 22, panelTop + 96, 0xFF9B8CAC);
+        }
         context.fill(panelLeft + 22, panelTop + 75, panelLeft + panelWidth - 22,
                 panelTop + 76, 0xFF38264D);
 
-        int statusY = panelTop + panelHeight - 72;
+        int statusY = panelTop + panelHeight - 78;
         context.fill(panelLeft + 22, statusY - 7, panelLeft + panelWidth - 22,
                 statusY + 30, 0xFF1A1426);
         context.fill(panelLeft + 22, statusY - 7, panelLeft + 24,
                 statusY + 30, 0xFF9B6BDF);
-        context.drawTextWithShadow(textRenderer, "ACTIVE PROFILE  /  "
-                        + VexOptimizations.getActiveProfile(),
-                panelLeft + 32, statusY, 0xFFD8C8F0);
-        context.drawTextWithShadow(textRenderer, status,
-                panelLeft + 32, statusY + 14, 0xFFAA9BBF);
-
         context.drawTextWithShadow(textRenderer,
-                "Changes apply immediately. Restore returns your saved graphics settings.",
-                panelLeft + 22, panelTop + panelHeight - 16, 0xFF81748F);
+                textRenderer.trimToWidth("ACTIVE  /  " + VexOptimizations.getActiveProfile(),
+                        panelWidth - 66),
+                panelLeft + 32, statusY, 0xFFD8C8F0);
+        context.drawTextWithShadow(textRenderer,
+                textRenderer.trimToWidth(status, panelWidth - 66),
+                panelLeft + 32, statusY + 14, 0xFFAA9BBF);
 
         super.render(context, mouseX, mouseY, delta);
     }
