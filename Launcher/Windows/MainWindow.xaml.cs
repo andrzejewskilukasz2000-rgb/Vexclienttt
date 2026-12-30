@@ -11,10 +11,12 @@ namespace VexClient.Launcher;
 public partial class MainWindow : Window
 {
     private const string VersionManifestUrl = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+    private const string FabricMetaUrl = "https://meta.fabricmc.net/v2";
     private const string VexModpackVersion = "1.21.11";
-    private static readonly HttpClient Http = new();
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
     private readonly LauncherSettings _settings = LauncherSettings.Load();
     private bool _loadingVersions;
+    private bool _installing;
 
     public MainWindow()
     {
@@ -98,9 +100,171 @@ public partial class MainWindow : Window
         if (ModpackStatusText is null)
             return;
 
-        ModpackStatusText.Text = version == VexModpackVersion
+        var hasVexPack = version == VexModpackVersion;
+        ModpackStatusText.Text = hasVexPack
             ? "Vex Modpack profile selected"
             : $"No Vex modpack for {version ?? "this version"}. Vanilla game profile.";
+
+        if (InstallProfileButton is not null)
+        {
+            InstallProfileButton.IsEnabled = hasVexPack && !_installing;
+            InstallProfileButton.Content = hasVexPack ? "INSTALL VEX PROFILE" : "VEX PROFILE: 1.21.11 ONLY";
+        }
+
+        if (InstallStatusText is not null)
+            InstallStatusText.Text = hasVexPack
+                ? "Install Fabric for the Vex 1.21.11 profile."
+                : "Vex mods are reserved for Minecraft 1.21.11.";
+    }
+
+    private async void InstallProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (_installing || VersionComboBox.SelectedItem as string != VexModpackVersion)
+            return;
+
+        _installing = true;
+        InstallProfileButton.IsEnabled = false;
+        InstallProfileButton.Content = "INSTALLING...";
+        InstallStatusText.Text = "Preparing Fabric installation...";
+
+        try
+        {
+            await InstallFabricProfileAsync();
+            InstallStatusText.Text = "Fabric profile installed. Vex client mods are the next step.";
+            MessageBox.Show(
+                "Fabric for Minecraft 1.21.11 was installed. The custom Vex mods have not been added yet.",
+                "Vex Client",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            InstallStatusText.Text = "Installation failed. See the error message.";
+            MessageBox.Show(
+                $"Could not install the Vex Fabric profile.\n\n{ex.Message}",
+                "Vex Client",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            _installing = false;
+            UpdateModpackStatus(VersionComboBox.SelectedItem as string);
+        }
+    }
+
+    private async Task InstallFabricProfileAsync()
+    {
+        Directory.CreateDirectory(_settings.GameDirectory);
+
+        var java = FindJavaExecutable();
+        if (java is null)
+            throw new InvalidOperationException(
+                "Java was not found. Minecraft 1.21.11 needs Java 21. Install a trusted Java 21 runtime, then restart Vex Client.");
+
+        InstallStatusText.Text = "Checking Fabric support for Minecraft 1.21.11...";
+        var loaderUrl = $"{FabricMetaUrl}/versions/loader/{VexModpackVersion}";
+        using var loaderResponse = await Http.GetAsync(loaderUrl);
+        loaderResponse.EnsureSuccessStatusCode();
+
+        await using var loaderStream = await loaderResponse.Content.ReadAsStreamAsync();
+        using var loaderDocument = await JsonDocument.ParseAsync(loaderStream);
+        var loaders = loaderDocument.RootElement;
+
+        var loaderVersion = loaders.EnumerateArray()
+            .Select(item => item.GetProperty("loader").GetProperty("version").GetString())
+            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
+
+        if (string.IsNullOrWhiteSpace(loaderVersion))
+            throw new InvalidOperationException("Fabric does not currently list a loader for Minecraft 1.21.11.");
+
+        InstallStatusText.Text = $"Downloading Fabric installer (Loader {loaderVersion})...";
+        using var installerResponse = await Http.GetAsync($"{FabricMetaUrl}/versions/installer");
+        installerResponse.EnsureSuccessStatusCode();
+
+        await using var installerStream = await installerResponse.Content.ReadAsStreamAsync();
+        using var installerDocument = await JsonDocument.ParseAsync(installerStream);
+        var installerVersion = installerDocument.RootElement[0].GetProperty("version").GetString();
+
+        if (string.IsNullOrWhiteSpace(installerVersion))
+            throw new InvalidOperationException("Fabric did not return an installer version.");
+
+        var installerUrl = $"https://maven.fabricmc.net/net/fabricmc/fabric-installer/{installerVersion}/fabric-installer-{installerVersion}.jar";
+        var tempInstaller = Path.Combine(Path.GetTempPath(), $"vex-fabric-installer-{installerVersion}.jar");
+
+        using (var download = await Http.GetAsync(installerUrl, HttpCompletionOption.ResponseHeadersRead))
+        {
+            download.EnsureSuccessStatusCode();
+            await using var file = File.Create(tempInstaller);
+            await download.Content.CopyToAsync(file);
+        }
+
+        try
+        {
+            InstallStatusText.Text = "Installing Fabric files for Minecraft 1.21.11...";
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = java,
+                WorkingDirectory = _settings.GameDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+
+            foreach (var argument in new[]
+            {
+                "-jar", tempInstaller, "client",
+                "-dir", _settings.GameDirectory,
+                "-mcversion", VexModpackVersion,
+                "-loader", loaderVersion,
+                "-noprofile"
+            })
+                startInfo.ArgumentList.Add(argument);
+
+            using var process = Process.Start(startInfo)
+                ?? throw new InvalidOperationException("Could not start the Fabric installer process.");
+
+            var stdoutTask = process.StandardOutput.ReadToEndAsync();
+            var stderrTask = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+
+            var stdout = await stdoutTask;
+            var stderr = await stderrTask;
+
+            if (process.ExitCode != 0)
+                throw new InvalidOperationException(
+                    $"Fabric installer exited with code {process.ExitCode}.\n{stderr}\n{stdout}");
+
+            Directory.CreateDirectory(Path.Combine(_settings.GameDirectory, "mods"));
+            _settings.FabricInstalledFor = VexModpackVersion;
+            _settings.Save();
+        }
+        finally
+        {
+            try { File.Delete(tempInstaller); } catch { /* Temporary cleanup is best effort. */ }
+        }
+    }
+
+    private static string? FindJavaExecutable()
+    {
+        var candidates = new[]
+        {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Java", "bin", "java.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Eclipse Adoptium", "bin", "java.exe"),
+            "java.exe"
+        };
+
+        foreach (var candidate in candidates)
+        {
+            if (candidate == "java.exe")
+                return candidate;
+
+            if (File.Exists(candidate))
+                return candidate;
+        }
+
+        return "java.exe";
     }
 
     private void RefreshGameDirectory()
@@ -153,7 +317,7 @@ public partial class MainWindow : Window
         var version = VersionComboBox.SelectedItem as string ?? "none";
         var profile = version == VexModpackVersion ? "Vex Modpack" : "Vanilla";
         MessageBox.Show(
-            $"Selected profile: {profile}\nMinecraft version: {version}\n\nGame installation, Microsoft sign-in and modpack deployment are the next implementation steps.",
+            $"Selected profile: {profile}\nMinecraft version: {version}\n\nThe next step is secure Microsoft sign-in and launching the installed game.",
             "Vex Client",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
