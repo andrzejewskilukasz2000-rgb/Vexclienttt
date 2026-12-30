@@ -67,9 +67,13 @@ public sealed class MinecraftLaunchService
                 launchVersionId = fabricProfileId;
             }
 
-            var libraries = GetLibraries(baseDocument.RootElement, gameDirectory);
+            var libraries = GetLibraries(baseDocument.RootElement, gameDirectory, "Minecraft");
             if (profileDocument is not null)
-                libraries.AddRange(GetLibraries(profileDocument.RootElement, gameDirectory));
+                libraries.AddRange(GetLibraries(profileDocument.RootElement, gameDirectory, "Fabric"));
+
+            libraries = libraries.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (libraries.Count == 0)
+                throw new InvalidDataException("No Minecraft libraries were found. Reinstall the selected profile before launching.");
 
             var assetIndex = GetAssetIndex(baseDocument.RootElement);
             var placeholders = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -151,19 +155,53 @@ public sealed class MinecraftLaunchService
             else
                 throw new InvalidDataException("Minecraft version metadata does not contain game arguments.");
 
+            var logDirectory = Path.Combine(gameDirectory, "logs");
+            Directory.CreateDirectory(logDirectory);
+            var launchLogPath = Path.Combine(logDirectory, "vex-launcher.log");
+            File.WriteAllText(launchLogPath,
+                $"VEX launch started: {DateTimeOffset.Now:O}{Environment.NewLine}" +
+                $"Java: {javaExecutable}{Environment.NewLine}" +
+                $"Minecraft: {baseVersion}{Environment.NewLine}" +
+                $"Profile: {launchVersionId}{Environment.NewLine}" +
+                $"Libraries: {libraries.Count}{Environment.NewLine}" +
+                $"Native directory exists: {Directory.Exists(nativesDirectory)}{Environment.NewLine}");
+
             var startInfo = new ProcessStartInfo
             {
                 FileName = javaExecutable,
                 WorkingDirectory = gameDirectory,
                 UseShellExecute = false,
-                CreateNoWindow = false
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
             };
 
             foreach (var argument in arguments)
                 startInfo.ArgumentList.Add(argument);
 
-            return Process.Start(startInfo)
+            var process = Process.Start(startInfo)
                 ?? throw new InvalidOperationException("Windows could not start the Minecraft process.");
+
+            var logLock = new object();
+            void AppendLog(string? line)
+            {
+                if (line is null) return;
+                lock (logLock)
+                    File.AppendAllText(launchLogPath, line + Environment.NewLine);
+            }
+
+            process.OutputDataReceived += (_, eventArgs) => AppendLog(eventArgs.Data);
+            process.ErrorDataReceived += (_, eventArgs) => AppendLog("[stderr] " + eventArgs.Data);
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+            process.Exited += (_, _) =>
+            {
+                lock (logLock)
+                    File.AppendAllText(launchLogPath,
+                        $"{Environment.NewLine}Minecraft process exited with code {process.ExitCode} at {DateTimeOffset.Now:O}{Environment.NewLine}");
+            };
+            process.EnableRaisingEvents = true;
+            return process;
         }
         finally
         {
@@ -188,9 +226,10 @@ public sealed class MinecraftLaunchService
         return [];
     }
 
-    private static List<string> GetLibraries(JsonElement root, string gameDirectory)
+    private static List<string> GetLibraries(JsonElement root, string gameDirectory, string source)
     {
         var entries = new List<string>();
+        var missing = new List<string>();
         if (!root.TryGetProperty("libraries", out var libraries))
             return entries;
 
@@ -224,6 +263,15 @@ public sealed class MinecraftLaunchService
 
             if (File.Exists(fullPath))
                 entries.Add(fullPath);
+            else
+                missing.Add(relativePath);
+        }
+
+        if (missing.Count > 0)
+        {
+            var preview = string.Join(Environment.NewLine, missing.Take(12));
+            throw new FileNotFoundException(
+                $"{source} profile is missing {missing.Count} required library file(s). Reinstall the profile. Missing files:{Environment.NewLine}{preview}");
         }
 
         return entries;
