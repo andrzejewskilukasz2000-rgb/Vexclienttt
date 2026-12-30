@@ -207,7 +207,7 @@ public sealed class MinecraftInstaller
         return RuntimeInformation.OSArchitecture switch
         {
             Architecture.X86 => "x86",
-            Architecture.X64 => "x86",
+            Architecture.X64 => "x86_64",
             Architecture.Arm64 => "arm64",
             Architecture.Arm => "arm",
             _ => "unknown"
