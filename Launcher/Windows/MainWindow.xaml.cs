@@ -229,7 +229,7 @@ public partial class MainWindow : Window
             if (selectedVersion == VexModpackVersion)
             {
                 await InstallFabricProfileAsync();
-                InstallStatusText.Text = "Minecraft and Fabric installed. Custom Vex mods are the next step.";
+                InstallStatusText.Text = "Minecraft and Fabric installed. Open Mods to install the Vex Performance Pack.";
             }
             else
             {
@@ -237,7 +237,7 @@ public partial class MainWindow : Window
             }
             MessageBox.Show(
                 selectedVersion == VexModpackVersion
-                    ? "Minecraft 1.21.11 and Fabric were installed. The custom Vex mods have not been added yet."
+                    ? "Minecraft 1.21.11 and Fabric were installed. Open Mods to install the Vex Performance Pack."
                     : $"Minecraft {selectedVersion} was installed into its own Vanilla profile.",
                 "Vex Client",
                 MessageBoxButton.OK,
@@ -790,6 +790,70 @@ public partial class MainWindow : Window
             InstallModButton.Content = "INSTALL SELECTED MOD";
             InstallModButton.IsEnabled = ModResultsList.SelectedItem is ModrinthProject;
         }
+    }
+
+
+    private async void InstallPerformancePack_Click(object sender, RoutedEventArgs e)
+    {
+        if (!CanInstallVexMods())
+            return;
+
+        InstallPerformancePackButton.IsEnabled = false;
+        InstallMotionBlurButton.IsEnabled = false;
+        ModsStatusText.Text = "Installing Vex rendering and performance mods from Modrinth...";
+        try
+        {
+            var installed = await _modrinthService.InstallVexPerformancePackAsync(
+                GetSelectedProfileDirectory(), VexModpackVersion);
+            ModsStatusText.Text = $"Vex Performance Pack installed ({installed.Count} mods). Restart Minecraft to load Sodium and the other optimizations.";
+        }
+        catch (Exception ex)
+        {
+            ModsStatusText.Text = $"Performance pack installation stopped: {ex.Message}";
+        }
+        finally
+        {
+            InstallPerformancePackButton.IsEnabled = true;
+            InstallMotionBlurButton.IsEnabled = true;
+        }
+    }
+
+    private async void InstallMotionBlur_Click(object sender, RoutedEventArgs e)
+    {
+        if (!CanInstallVexMods())
+            return;
+
+        InstallPerformancePackButton.IsEnabled = false;
+        InstallMotionBlurButton.IsEnabled = false;
+        ModsStatusText.Text = "Installing optional Natural Motion Blur...";
+        try
+        {
+            var installed = await _modrinthService.InstallVexPerformancePackAsync(
+                GetSelectedProfileDirectory(), VexModpackVersion, includeMotionBlur: true);
+            ModsStatusText.Text = $"Performance pack and optional Motion Blur installed ({installed.Count} mods). Motion blur can reduce FPS; restart Minecraft to load it.";
+        }
+        catch (Exception ex)
+        {
+            ModsStatusText.Text = $"Motion Blur installation stopped: {ex.Message}";
+        }
+        finally
+        {
+            InstallPerformancePackButton.IsEnabled = true;
+            InstallMotionBlurButton.IsEnabled = true;
+        }
+    }
+
+    private bool CanInstallVexMods()
+    {
+        if (VersionComboBox.SelectedItem as string != VexModpackVersion ||
+            _settings.FabricInstalledFor != VexModpackVersion ||
+            FindFabricProfileId(GetSelectedProfileDirectory(), VexModpackVersion) is null)
+        {
+            ModsStatusText.Text = "Install the Vex 1.21.11 + Fabric profile from Home before installing these mods.";
+            return false;
+        }
+
+        return true;
     }
 
     private void ModResultsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
