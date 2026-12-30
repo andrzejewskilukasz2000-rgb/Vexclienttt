@@ -62,7 +62,7 @@ public final class VexHud {
         if (VexClient.isFpsEnabled()) {
             context.drawTextWithShadow(client.textRenderer,
                     Formatting.GRAY + "FPS " + Formatting.WHITE + client.getCurrentFps(),
-                    x, row, 0xFFF5EEFF);
+                    x + VexClient.getHudElementX(0), row + VexClient.getHudElementY(0), 0xFFF5EEFF);
             row += 12;
         }
 
@@ -78,14 +78,14 @@ public final class VexHud {
             }
             context.drawTextWithShadow(client.textRenderer,
                     Formatting.GRAY + "PING " + Formatting.WHITE + pingLabel,
-                    x, row, 0xFFF5EEFF);
+                    x + VexClient.getHudElementX(1), row + VexClient.getHudElementY(1), 0xFFF5EEFF);
             row += 12;
         }
 
         if (VexClient.areCoordinatesEnabled()) {
             context.drawTextWithShadow(client.textRenderer,
                     Formatting.GRAY + "XYZ " + Formatting.WHITE + coordinates,
-                    x, row, 0xFFF5EEFF);
+                    x + VexClient.getHudElementX(2), row + VexClient.getHudElementY(2), 0xFFF5EEFF);
             row += 12;
         }
 
@@ -104,7 +104,7 @@ public final class VexHud {
                 }
             }
             context.drawTextWithShadow(client.textRenderer,
-                    Formatting.GRAY + armor.toString(), x, row, 0xFFF5EEFF);
+                    Formatting.GRAY + armor.toString(), x + VexClient.getHudElementX(3), row + VexClient.getHudElementY(3), 0xFFF5EEFF);
             row += 12;
         }
 
@@ -117,7 +117,7 @@ public final class VexHud {
                         ? " " + (effect.getAmplifier() + 1) : "";
                 context.drawTextWithShadow(client.textRenderer,
                         Formatting.GRAY + "EFFECT " + Formatting.WHITE + name + amplifier,
-                        x, row, 0xFFF5EEFF);
+                        x + VexClient.getHudElementX(4), row + VexClient.getHudElementY(4), 0xFFF5EEFF);
                 row += 12;
                 shown++;
             }
