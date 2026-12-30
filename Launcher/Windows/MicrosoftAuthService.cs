@@ -31,7 +31,7 @@ public sealed class MicrosoftAuthService
 
         var xbox = await AuthenticateXboxAsync(microsoftResult.AccessToken, cancellationToken);
         var xsts = await AuthorizeXstsAsync(xbox.Token, cancellationToken);
-        var minecraftToken = await LoginMinecraftAsync(xbox.UserHash, xsts.Token, cancellationToken);
+        var minecraftToken = await LoginMinecraftAsync(xsts.UserHash, xsts.Token, cancellationToken);
 
         await VerifyOwnershipAsync(minecraftToken, cancellationToken);
         var profile = await GetMinecraftProfileAsync(minecraftToken, cancellationToken);
