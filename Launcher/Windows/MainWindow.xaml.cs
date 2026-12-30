@@ -105,6 +105,9 @@ public partial class MainWindow : Window
             return;
 
         var hasVexPack = version == VexModpackVersion;
+        if (OfficialVexBadge is not null)
+            OfficialVexBadge.Visibility = hasVexPack ? Visibility.Visible : Visibility.Collapsed;
+
         ModpackStatusText.Text = hasVexPack
             ? "Vex Modpack profile selected"
             : $"Vanilla profile selected for {version ?? "this version"}.";
