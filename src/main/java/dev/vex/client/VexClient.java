@@ -45,7 +45,7 @@ public final class VexClient implements ClientModInitializer {
                 "key.vexclient.zoom",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_C,
-                "category.vexclient"
+                KeyBinding.Category.create(Identifier.of(MOD_ID, "main"))
         ));
 
         VexHud.register();
