@@ -54,23 +54,25 @@ public sealed class ModrinthService
 
     public async Task<IReadOnlyList<string>> InstallVexPerformancePackAsync(
         string gameDirectory, string gameVersion, bool includeMotionBlur = false,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, bool motionBlurOnly = false)
     {
         if (gameVersion != "1.21.11")
             throw new InvalidOperationException("The Vex performance pack is available only for Minecraft 1.21.11.");
 
         // Sodium replaces the chunk renderer; the other projects optimize game logic,
         // memory use, GUI rendering and visibility. Motion blur stays optional.
-        var slugs = new List<string>
-        {
-            "fabric-api",
-            "sodium",
-            "lithium",
-            "ferrite-core",
-            "immediatelyfast",
-            "entityculling"
-        };
-        if (includeMotionBlur)
+        var slugs = motionBlurOnly
+            ? new List<string> { "natural-motion-blur" }
+            : new List<string>
+            {
+                "fabric-api",
+                "sodium",
+                "lithium",
+                "ferrite-core",
+                "immediatelyfast",
+                "entityculling"
+            };
+        if (includeMotionBlur && !motionBlurOnly)
             slugs.Add("natural-motion-blur");
 
         var installed = new List<string>();
