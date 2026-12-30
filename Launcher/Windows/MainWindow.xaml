@@ -248,6 +248,16 @@
                                         <TextBlock Text="SIGN IN WITH MICROSOFT" TextWrapping="Wrap" TextAlignment="Center"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFFFFF"/>
                                     </Button>
+                                    <TextBlock Text="OFFLINE TEST PROFILE" Foreground="#C4B5FD" FontSize="9" FontWeight="Bold" Margin="0,15,0,5"/>
+                                    <TextBox x:Name="OfflineUsernameTextBox" Text="VexTester" MaxLength="16"
+                                             Padding="10,8" Background="#101722" Foreground="#F3EFFF"
+                                             BorderBrush="#594276" CaretBrush="#BFA2FF" FontSize="11"/>
+                                    <Button Content="USE OFFLINE ACCOUNT" Click="UseOfflineAccount_Click"
+                                            Margin="0,7,0,0" Padding="11,10" Background="#352746"
+                                            Foreground="#E9DFFF" BorderBrush="#8B5CF6" BorderThickness="1"
+                                            FontWeight="Bold" FontSize="10" Cursor="Hand"/>
+                                    <TextBlock Text="For local launcher and singleplayer testing only. Online servers require a genuine Microsoft account."
+                                               Foreground="#8492A6" FontSize="9" TextWrapping="Wrap" Margin="0,6,0,0"/>
                                     <Border Background="#101722" CornerRadius="9" Padding="11" Margin="0,18,0,0">
                                         <StackPanel>
                                             <TextBlock Text="PROFILE MODE" Foreground="#718096" FontSize="9" FontWeight="Bold"/>
