@@ -4,6 +4,7 @@ import dev.vex.client.VexClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -107,6 +108,27 @@ public abstract class ClientMenuMixin {
             context.fill(railX + 18, cardTop + 36,
                     Math.min(cardRight - 5, railX + 18 + pulseWidth), cardTop + 38,
                     cardHovered ? 0xFFE0C8FF : accent);
+        }
+
+        // Give real vanilla buttons a Vex hover frame without changing their hitboxes.
+        for (var child : screen.children()) {
+            if (child instanceof ClickableWidget widget) {
+                int bx = widget.getX();
+                int by = widget.getY();
+                int bw = widget.getWidth();
+                int bh = widget.getHeight();
+                boolean inContentArea = bx >= Math.min(150, width / 5)
+                        && by >= 36 && by + bh <= height - 24;
+                boolean hovered = mouseX >= bx && mouseX < bx + bw
+                        && mouseY >= by && mouseY < by + bh;
+                if (inContentArea && hovered) {
+                    int glow = 0xAA000000 | (accent & 0x00FFFFFF);
+                    context.fill(bx - 1, by - 1, bx + bw + 1, by, glow);
+                    context.fill(bx - 1, by + bh, bx + bw + 1, by + bh + 1, glow);
+                    context.fill(bx - 1, by, bx, by + bh, glow);
+                    context.fill(bx + bw, by, bx + bw + 1, by + bh, glow);
+                }
+            }
         }
 
         // Footer status strip.
