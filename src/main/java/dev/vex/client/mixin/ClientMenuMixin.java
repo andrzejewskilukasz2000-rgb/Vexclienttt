@@ -25,6 +25,41 @@ public abstract class ClientMenuMixin {
         vex$menuChromeStartedAt = System.nanoTime();
     }
 
+    @Inject(method = "render", at = @At("HEAD"))
+    private void vex$drawControlCards(DrawContext context, int mouseX, int mouseY,
+                                      float delta, CallbackInfo ci) {
+        Screen screen = (Screen) (Object) this;
+        String screenName = screen.getClass().getSimpleName();
+        if (!screenName.equals("MultiplayerScreen") && !screenName.equals("SelectWorldScreen")) return;
+
+        int contentStart = Math.min(150, screen.width / 5);
+        long elapsed = Math.max(0L, System.nanoTime() - vex$menuChromeStartedAt);
+        float progress = Math.min(1.0F, elapsed / 420_000_000.0F);
+        float eased = 1.0F - (float) Math.pow(1.0F - progress, 3.0F);
+        int alpha = Math.round(24.0F * eased);
+
+        // Paint soft Vex cards before Minecraft draws the real controls on top.
+        // This keeps every original button and list interaction intact.
+        for (var child : screen.children()) {
+            if (child instanceof ClickableWidget widget) {
+                int x = widget.getX();
+                int y = widget.getY();
+                int w = widget.getWidth();
+                int h = widget.getHeight();
+                boolean contentControl = x >= contentStart && y >= 36
+                        && y + h <= screen.height - 24 && w > 35 && h > 10;
+                if (!contentControl) continue;
+
+                int left = Math.max(contentStart, x - 5);
+                int top = Math.max(36, y - 3);
+                int right = Math.min(screen.width - 8, x + w + 5);
+                int bottom = Math.min(screen.height - 24, y + h + 3);
+                context.fill(left, top, right, bottom, (alpha << 24) | 0x171020);
+                context.fill(left, top, left + 2, bottom, (Math.min(70, alpha + 24) << 24) | 0xA77BFF);
+            }
+        }
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void vex$renderClientFrame(DrawContext context, int mouseX, int mouseY,
                                        float delta, CallbackInfo ci) {
