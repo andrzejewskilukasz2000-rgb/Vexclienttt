@@ -3,6 +3,7 @@ package dev.vex.client.gui;
 import dev.vex.client.VexClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
@@ -142,32 +143,34 @@ public final class VexHudScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         if (button == 0 && mouseX >= dragAreaLeft && mouseX <= dragAreaRight
                 && mouseY >= dragAreaTop && mouseY <= dragAreaBottom) {
             draggingHud = true;
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && draggingHud) {
+    public boolean mouseReleased(Click click) {
+        if (click.button() == 0 && draggingHud) {
             draggingHud = false;
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(click);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button,
-                                double deltaX, double deltaY) {
-        if (draggingHud && button == 0) {
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        if (draggingHud && click.button() == 0) {
             VexClient.moveHud((int) Math.round(deltaX), (int) Math.round(deltaY));
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        return super.mouseDragged(click, deltaX, deltaY);
     }
 
     @Override
