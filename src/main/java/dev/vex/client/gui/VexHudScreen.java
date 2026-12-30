@@ -13,6 +13,11 @@ public final class VexHudScreen extends Screen {
     private int panelTop;
     private int panelWidth;
     private int panelHeight;
+    private boolean draggingHud;
+    private int dragAreaLeft;
+    private int dragAreaTop;
+    private int dragAreaRight;
+    private int dragAreaBottom;
 
     public VexHudScreen(Screen parent) {
         super(Text.literal("Vex HUD Editor"));
@@ -28,7 +33,7 @@ public final class VexHudScreen extends Screen {
     protected void init() {
         clearChildren();
         panelWidth = Math.min(470, Math.max(280, width - 24));
-        panelHeight = Math.min(370, Math.max(350, height - 18));
+        panelHeight = Math.min(400, Math.max(390, height - 18));
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
 
@@ -71,6 +76,11 @@ public final class VexHudScreen extends Screen {
             VexClient.cycleHudAccent();
             button.setMessage(accentLabel());
         }).dimensions(right, moveY + 34, buttonWidth, 27).build());
+
+        dragAreaLeft = left;
+        dragAreaRight = left + innerWidth;
+        dragAreaTop = panelTop + 292;
+        dragAreaBottom = panelTop + panelHeight - 48;
 
         addDrawableChild(ButtonWidget.builder(Text.literal("DONE  /  BACK"), button -> close())
                 .dimensions(left, panelTop + panelHeight - 38, innerWidth, 24).build());
@@ -120,7 +130,44 @@ public final class VexHudScreen extends Screen {
                 "POSITION  X: " + VexClient.getHudX() + "  Y: " + VexClient.getHudY()
                         + "  /  MOVE 10 PX",
                 panelLeft + 20, panelTop + 205, 0xFFAA9BBF);
+        context.fill(dragAreaLeft, dragAreaTop, dragAreaRight, dragAreaBottom, 0xA51A1226);
+        context.fill(dragAreaLeft, dragAreaTop, dragAreaRight, dragAreaTop + 1, 0xFF68449A);
+        context.drawTextWithShadow(textRenderer, "DRAG TO MOVE HUD", dragAreaLeft + 10,
+                dragAreaTop + 8, 0xFFB58CFF);
+        int previewX = dragAreaLeft + 12 + Math.floorMod(VexClient.getHudX(), Math.max(1, dragAreaRight - dragAreaLeft - 52));
+        int previewY = dragAreaTop + 24 + Math.floorMod(VexClient.getHudY(), Math.max(1, dragAreaBottom - dragAreaTop - 43));
+        context.fill(previewX, previewY, previewX + 42, previewY + 12, VexClient.getHudAccent());
+        context.drawTextWithShadow(textRenderer, "VEX", previewX + 5, previewY + 2, 0xFF160D20);
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseX >= dragAreaLeft && mouseX <= dragAreaRight
+                && mouseY >= dragAreaTop && mouseY <= dragAreaBottom) {
+            draggingHud = true;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingHud) {
+            draggingHud = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button,
+                                double deltaX, double deltaY) {
+        if (draggingHud && button == 0) {
+            VexClient.moveHud((int) Math.round(deltaX), (int) Math.round(deltaY));
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     @Override
