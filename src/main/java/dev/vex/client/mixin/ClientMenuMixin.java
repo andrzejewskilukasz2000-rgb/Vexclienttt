@@ -34,7 +34,8 @@ public abstract class ClientMenuMixin {
 
         int contentStart = Math.min(150, screen.width / 5);
         long elapsed = Math.max(0L, System.nanoTime() - vex$menuChromeStartedAt);
-        float progress = Math.min(1.0F, elapsed / 420_000_000.0F);
+        float cardDuration = 520_000_000.0F - (VexClient.getAnimationSpeed() - 1) * 105_000_000.0F;
+        float progress = Math.min(1.0F, elapsed / cardDuration);
         float eased = 1.0F - (float) Math.pow(1.0F - progress, 3.0F);
         int alpha = Math.round(24.0F * eased);
 
