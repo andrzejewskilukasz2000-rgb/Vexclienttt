@@ -152,7 +152,7 @@
                         </StackPanel>
                         <Border DockPanel.Dock="Right" Background="#151F2B" CornerRadius="9" Padding="12,8" VerticalAlignment="Top">
                             <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="7" Height="7" Fill="#FBBF24" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <Ellipse Width="7" Height="7" Fill="#B58CFF" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="VEX EARLY ACCESS" Foreground="#C5D0DE" FontSize="9" FontWeight="Bold"/>
                             </StackPanel>
                         </Border>
