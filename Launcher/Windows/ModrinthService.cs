@@ -87,7 +87,8 @@ public sealed class ModrinthService
             ?? throw new InvalidDataException("Modrinth did not provide a download URL.");
         if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri) ||
             uri.Scheme != Uri.UriSchemeHttps ||
-            !uri.Host.EndsWith("modrinth.com", StringComparison.OrdinalIgnoreCase))
+            !(uri.Host.Equals("modrinth.com", StringComparison.OrdinalIgnoreCase) ||
+              uri.Host.EndsWith(".modrinth.com", StringComparison.OrdinalIgnoreCase)))
             throw new InvalidDataException("The mod download URL was not a trusted HTTPS Modrinth address.");
 
         var fileName = file.GetProperty("filename").GetString();
