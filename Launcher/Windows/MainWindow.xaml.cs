@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using Microsoft.Win32;
 
 namespace VexClient.Launcher;
@@ -415,59 +416,13 @@ public partial class MainWindow : Window
 
         _signingIn = true;
         SignInButton.IsEnabled = false;
-        SignInButton.Content = "WAITING FOR MICROSOFT...";
-        AccountStatusText.Text = "Starting secure Microsoft device sign-in...";
-
-        var deviceCodePromptShown = false;
+        SignInButton.Content = "OPENING MICROSOFT...";
+        AccountStatusText.Text = "Opening secure Microsoft sign-in in your browser...";
 
         try
         {
-            _signedInAccount = await _authService.SignInAsync(async (message, userCode) =>
-            {
-                await Dispatcher.InvokeAsync(() =>
-                {
-                    AccountStatusText.Text = message;
-                    SignInButton.Content = "WAITING FOR MICROSOFT...";
-                    SignInButton.IsEnabled = false;
-
-                    // MSAL device-code flow does not open a browser by itself.
-                    // Open the official Microsoft device-login page when the code arrives.
-                    if (!deviceCodePromptShown && !string.IsNullOrWhiteSpace(userCode))
-                    {
-                        deviceCodePromptShown = true;
-
-                        try
-                        {
-                            Process.Start(new ProcessStartInfo
-                            {
-                                FileName = "https://microsoft.com/devicelogin",
-                                UseShellExecute = true
-                            });
-                        }
-                        catch
-                        {
-                            // The code is still shown below so the user can open the page manually.
-                        }
-
-                        try
-                        {
-                            Clipboard.SetText(userCode);
-                        }
-                        catch
-                        {
-                            // Clipboard access is optional; the full code remains visible in the dialog.
-                        }
-
-                        MessageBox.Show(
-                            "Open https://microsoft.com/devicelogin and paste ONLY the code shown below.\n\n" +
-                            userCode +
-                            "\n\nOnly the short code was copied to your clipboard. Do not paste the full instruction sentence.",
-                            "Sign in to Microsoft",
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Information);
-                    }
-                });
-            });
+            var parentWindowHandle = new WindowInteropHelper(this).Handle;
+            _signedInAccount = await _authService.SignInAsync(parentWindowHandle);
 
             AccountNameText.Text = _signedInAccount.PlayerName;
             AccountStatusText.Text = "Minecraft Java ownership verified. Account connected for this session.";
