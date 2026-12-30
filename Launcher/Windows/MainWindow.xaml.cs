@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Win32;
 
 namespace VexClient.Launcher;
@@ -21,6 +22,10 @@ public partial class MainWindow : Window
     private bool _installing;
     private bool _signingIn;
     private bool _launching;
+    private bool _isFullscreen;
+    private WindowStyle _previousWindowStyle;
+    private ResizeMode _previousResizeMode;
+    private WindowState _previousWindowState;
 
     public MainWindow()
     {
@@ -33,6 +38,39 @@ public partial class MainWindow : Window
 
         RefreshGameDirectory();
         Loaded += async (_, _) => await LoadGameVersionsAsync();
+    }
+
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Laptop Fn+F11 normally reaches Windows as the same F11 key event.
+        if (e.Key == Key.F11 || e.SystemKey == Key.F11)
+        {
+            ToggleFullscreen();
+            e.Handled = true;
+        }
+    }
+
+    private void ToggleFullscreen()
+    {
+        if (!_isFullscreen)
+        {
+            _previousWindowStyle = WindowStyle;
+            _previousResizeMode = ResizeMode;
+            _previousWindowState = WindowState;
+            WindowState = WindowState.Normal;
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+            _isFullscreen = true;
+            return;
+        }
+
+        WindowState = WindowState.Normal;
+        WindowStyle = _previousWindowStyle;
+        ResizeMode = _previousResizeMode;
+        WindowState = _previousWindowState;
+        _isFullscreen = false;
     }
 
     private async Task LoadGameVersionsAsync()
@@ -446,7 +484,7 @@ public partial class MainWindow : Window
         {
             _signedInAccount = null;
             AccountNameText.Text = "Not signed in";
-            AccountStatusText.Text = "Sign-in could not be completed.";
+            AccountStatusText.Text = ex.Message;
             SignInButton.Content = "TRY MICROSOFT SIGN-IN AGAIN";
             SignInButton.IsEnabled = true;
             MessageBox.Show(
