@@ -17,6 +17,7 @@ public final class VexModsScreen extends Screen {
     private int panelHeight;
     private int rowStart;
     private int rowHeight = 48;
+    private int[][] rowBounds = new int[0][0];
 
     public VexModsScreen(Screen parent) {
         super(Text.literal("Vex Modules"));
@@ -36,6 +37,11 @@ public final class VexModsScreen extends Screen {
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
         rowStart = panelTop + 112;
+        rowBounds = new int[][] {
+                {panelLeft + 14, rowStart - 5, panelWidth - 28, 40},
+                {panelLeft + 14, rowStart + rowHeight - 5, panelWidth - 28, 40},
+                {panelLeft + 14, rowStart + rowHeight * 2 - 5, panelWidth - 28, 40}
+        };
 
         addModuleRow("MOTION BLUR", VexMotionBlurBridge.isAvailable()
                         ? (VexMotionBlurBridge.isEnabled() ? "● ON" : "○ OFF")
@@ -124,9 +130,30 @@ public final class VexModsScreen extends Screen {
                 panelTop + 38, 0xFFB58CFF);
         context.drawTextWithShadow(textRenderer, "LEFT CLICK: TOGGLE     RIGHT CLICK: SETTINGS",
                 panelLeft + 20, panelTop + 72, 0xFFAA9BBF);
+        int availableCount = (VexMotionBlurBridge.isAvailable() ? 1 : 0) + 2;
+        context.drawTextWithShadow(textRenderer, availableCount + " VEX MODULES READY",
+                panelLeft + panelWidth - 150, panelTop + 38, 0xFFBFA2FF);
         context.fill(panelLeft + 20, panelTop + 91, panelLeft + panelWidth - 20,
                 panelTop + 92, 0xFF38264D);
         super.render(context, mouseX, mouseY, delta);
+
+        // Draw subtle module-card outlines after widgets so hover state stays visible.
+        for (int i = 0; i < rowBounds.length; i++) {
+            int[] bounds = rowBounds[i];
+            int x = bounds[0];
+            int y = bounds[1];
+            int w = bounds[2];
+            int h = bounds[3];
+            boolean hovered = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+            int edge = hovered ? 0xFFD8B8FF : 0x805B4778;
+            context.fill(x, y, x + w, y + 1, edge);
+            context.fill(x, y + h - 1, x + w, y + h, edge);
+            context.fill(x, y, x + 1, y + h, edge);
+            context.fill(x + w - 1, y, x + w, y + h, edge);
+            if (hovered) {
+                context.fill(x + 2, y + 2, x + 3, y + h - 2, 0xFF9A6BEA);
+            }
+        }
     }
 
     @Override
