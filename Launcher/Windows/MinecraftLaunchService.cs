@@ -20,7 +20,9 @@ public sealed class MinecraftLaunchService
         string gameDirectory,
         MinecraftAccount account,
         string? fabricProfileId = null,
-        string launcherVersion = "1.0.0")
+        string launcherVersion = "1.0.0",
+        int maxMemoryMb = 4096,
+        string optimizationProfile = "Balanced")
     {
         if (!File.Exists(javaExecutable))
             throw new FileNotFoundException("The selected Java executable was not found.", javaExecutable);
@@ -110,6 +112,23 @@ public sealed class MinecraftLaunchService
                 : null;
             if (string.IsNullOrWhiteSpace(mainClass))
                 throw new InvalidDataException("Minecraft version metadata does not contain a mainClass.");
+
+            // Vex memory and garbage-collector settings are added before the main class.
+            // Clamp memory to a safe range and use only stable Java options.
+            maxMemoryMb = Math.Clamp(maxMemoryMb, 2048, 12288);
+            arguments.Add("-Xms512M");
+            arguments.Add($"-Xmx{maxMemoryMb}M");
+            arguments.Add("-XX:+UseG1GC");
+            if (optimizationProfile.Equals("Performance", StringComparison.OrdinalIgnoreCase))
+            {
+                arguments.Add("-XX:MaxGCPauseMillis=80");
+                arguments.Add("-XX:+ParallelRefProcEnabled");
+            }
+            else if (optimizationProfile.Equals("Balanced", StringComparison.OrdinalIgnoreCase))
+            {
+                arguments.Add("-XX:MaxGCPauseMillis=100");
+                arguments.Add("-XX:+ParallelRefProcEnabled");
+            }
 
             arguments.Add(mainClass);
 
