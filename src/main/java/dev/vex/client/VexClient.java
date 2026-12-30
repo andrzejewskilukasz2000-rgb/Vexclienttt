@@ -22,6 +22,7 @@ public final class VexClient implements ClientModInitializer {
     public static final String MOD_ID = "vexclient";
     private static KeyBinding clickGuiKey;
     private static KeyBinding zoomKey;
+    private static KeyBinding hudToggleKey;
     private static double targetFov = 70.0;
     private static double originalFov = 70.0;
     private static boolean zooming;
@@ -108,12 +109,21 @@ public final class VexClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_C,
                 KeyBinding.Category.create(Identifier.of(MOD_ID, "main"))
         ));
+        hudToggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.vexclient.toggle_hud",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_H,
+                KeyBinding.Category.create(Identifier.of(MOD_ID, "main"))
+        ));
 
         VexHud.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (clickGuiKey.wasPressed()) {
                 client.setScreen(new VexClickScreen());
+            }
+            while (hudToggleKey.wasPressed()) {
+                setHudEnabled(!isHudEnabled());
             }
 
             boolean pressed = zoomKey.isPressed();
