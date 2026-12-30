@@ -59,7 +59,7 @@ jobs:
           $bitmap.Save($pngStream, [System.Drawing.Imaging.ImageFormat]::Png)
           $png = $pngStream.ToArray()
           $ico = New-Object System.IO.MemoryStream
-          $writer = New-Object System.IO.BinaryWriter($ico)
+          $writer = [System.IO.BinaryWriter]::new($ico)
           $writer.Write([UInt16]0)
           $writer.Write([UInt16]1)
           $writer.Write([UInt16]1)
