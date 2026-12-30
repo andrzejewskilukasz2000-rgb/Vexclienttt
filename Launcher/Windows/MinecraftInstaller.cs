@@ -2,6 +2,8 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 
 namespace VexClient.Launcher;
@@ -135,18 +137,81 @@ public sealed class MinecraftInstaller
         if (!library.TryGetProperty("rules", out var rules))
             return true;
 
+        // Mojang rules are evaluated in order. The last matching rule wins.
         var allowed = false;
         foreach (var rule in rules.EnumerateArray())
         {
-            var matches = true;
-            if (rule.TryGetProperty("os", out var os) &&
-                os.TryGetProperty("name", out var name))
-                matches = name.GetString() == "windows";
+            if (!RuleMatches(rule))
+                continue;
 
-            if (matches)
-                allowed = rule.GetProperty("action").GetString() == "allow";
+            allowed = rule.GetProperty("action").GetString() == "allow";
         }
+
         return allowed;
+    }
+
+    private static bool RuleMatches(JsonElement rule)
+    {
+        if (rule.TryGetProperty("os", out var os))
+        {
+            if (os.TryGetProperty("name", out var name) &&
+                !string.Equals(name.GetString(), "windows", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (os.TryGetProperty("arch", out var arch) &&
+                !string.Equals(arch.GetString(), GetMinecraftArchitecture(), StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            if (os.TryGetProperty("version", out var versionPattern))
+            {
+                var pattern = versionPattern.GetString();
+                if (!string.IsNullOrWhiteSpace(pattern))
+                {
+                    try
+                    {
+                        if (!Regex.IsMatch(
+                            Environment.OSVersion.Version.ToString(),
+                            pattern,
+                            RegexOptions.CultureInvariant,
+                            TimeSpan.FromSeconds(1)))
+                            return false;
+                    }
+                    catch (ArgumentException)
+                    {
+                        return false;
+                    }
+                    catch (RegexMatchTimeoutException)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        // Launcher features are false unless a future launcher explicitly enables them.
+        if (rule.TryGetProperty("features", out var features))
+        {
+            foreach (var feature in features.EnumerateObject())
+            {
+                var required = feature.Value.ValueKind == JsonValueKind.True;
+                if (required)
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static string GetMinecraftArchitecture()
+    {
+        return RuntimeInformation.OSArchitecture switch
+        {
+            Architecture.X86 => "x86",
+            Architecture.X64 => "x86",
+            Architecture.Arm64 => "arm64",
+            Architecture.Arm => "arm",
+            _ => "unknown"
+        };
     }
 
     private async Task<string?> DownloadArtifactAsync(JsonElement artifact, string librariesRoot, CancellationToken cancellationToken)
