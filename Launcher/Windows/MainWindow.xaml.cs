@@ -103,25 +103,25 @@ public partial class MainWindow : Window
         var hasVexPack = version == VexModpackVersion;
         ModpackStatusText.Text = hasVexPack
             ? "Vex Modpack profile selected"
-            : $"No Vex modpack for {version ?? "this version"}. Vanilla game profile.";
+            : $"Vanilla profile selected for {version ?? "this version"}.";
 
         if (InstallProfileButton is not null)
         {
-            InstallProfileButton.IsEnabled = hasVexPack && !_installing;
-            InstallProfileButton.Content = hasVexPack ? "INSTALL VEX PROFILE" : "VEX PROFILE: 1.21.11 ONLY";
+            InstallProfileButton.IsEnabled = !string.IsNullOrWhiteSpace(version) && !_installing;
+            InstallProfileButton.Content = hasVexPack ? "INSTALL GAME + VEX FABRIC" : "INSTALL VANILLA VERSION";
         }
 
         if (InstallStatusText is not null)
             InstallStatusText.Text = hasVexPack
-                ? "Install Fabric for the isolated Vex 1.21.11 profile."
-                : "Vex mods are reserved for Minecraft 1.21.11.";
+                ? "Downloads official Minecraft files, then installs Fabric into the isolated Vex profile."
+                : "Downloads the official Minecraft files into this isolated Vanilla profile.";
 
         RefreshProfileDirectory();
     }
 
     private async void InstallProfile_Click(object sender, RoutedEventArgs e)
     {
-        if (_installing || VersionComboBox.SelectedItem as string != VexModpackVersion)
+        if (_installing || VersionComboBox.SelectedItem is not string selectedVersion)
             return;
 
         _installing = true;
@@ -131,10 +131,24 @@ public partial class MainWindow : Window
 
         try
         {
-            await InstallFabricProfileAsync();
-            InstallStatusText.Text = "Fabric profile installed. Vex client mods are the next step.";
+            var profileDirectory = GetSelectedProfileDirectory();
+            var installer = new MinecraftInstaller(Http);
+            var progress = new Progress<string>(message => InstallStatusText.Text = message);
+            await installer.InstallAsync(selectedVersion, profileDirectory, progress);
+
+            if (selectedVersion == VexModpackVersion)
+            {
+                await InstallFabricProfileAsync();
+                InstallStatusText.Text = "Minecraft and Fabric installed. Custom Vex mods are the next step.";
+            }
+            else
+            {
+                InstallStatusText.Text = $"Minecraft {selectedVersion} installed in its isolated Vanilla profile.";
+            }
             MessageBox.Show(
-                "Fabric for Minecraft 1.21.11 was installed. The custom Vex mods have not been added yet.",
+                selectedVersion == VexModpackVersion
+                    ? "Minecraft 1.21.11 and Fabric were installed. The custom Vex mods have not been added yet."
+                    : $"Minecraft {selectedVersion} was installed into its own Vanilla profile.",
                 "Vex Client",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -143,7 +157,7 @@ public partial class MainWindow : Window
         {
             InstallStatusText.Text = "Installation failed. See the error message.";
             MessageBox.Show(
-                $"Could not install the Vex Fabric profile.\n\n{ex.Message}",
+                $"Could not install the selected Minecraft profile.\n\n{ex.Message}",
                 "Vex Client",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
