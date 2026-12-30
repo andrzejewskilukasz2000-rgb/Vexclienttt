@@ -10,7 +10,7 @@ import net.minecraft.text.Text;
 
 public final class VexClickScreen extends Screen {
     private static final int PANEL_WIDTH = 390;
-    private static final int PANEL_HEIGHT = 330;
+    private static final int PANEL_HEIGHT = 370;
     private int panelLeft;
     private int panelTop;
     private int panelWidth;
@@ -37,7 +37,7 @@ public final class VexClickScreen extends Screen {
         clearChildren();
         panelWidth = Math.min(PANEL_WIDTH, Math.max(280, width - 24));
         compact = panelWidth < 350;
-        int panelHeight = compact ? 330 : PANEL_HEIGHT;
+        int panelHeight = compact ? 370 : PANEL_HEIGHT;
         panelTop = Math.max(8, (height - panelHeight) / 2);
         panelLeft = (width - panelWidth) / 2;
 
@@ -69,11 +69,15 @@ public final class VexClickScreen extends Screen {
         }));
 
         int performanceY = compact ? secondRowY + 38 : panelTop + 202;
-        int hudEditorY = compact ? performanceY + 32 : panelTop + 236;
-        int doneY = compact ? hudEditorY + 32 : panelTop + 276;
+        int modsY = compact ? performanceY + 30 : panelTop + 232;
+        int hudEditorY = compact ? modsY + 30 : panelTop + 264;
+        int doneY = compact ? hudEditorY + 30 : panelTop + 302;
         addDrawableChild(ButtonWidget.builder(Text.literal("OPEN PERFORMANCE ENGINE"), button ->
                 MinecraftClient.getInstance().setScreen(new VexOptimizationScreen(this)))
                 .dimensions(firstX, performanceY, innerWidth, 27).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("OPEN MOD MENU"), button ->
+                MinecraftClient.getInstance().setScreen(new VexModsScreen(this)))
+                .dimensions(firstX, modsY, innerWidth, 27).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("OPEN HUD EDITOR"), button ->
                 MinecraftClient.getInstance().setScreen(new VexHudScreen(this)))
                 .dimensions(firstX, hudEditorY, innerWidth, 27).build());
@@ -116,7 +120,7 @@ public final class VexClickScreen extends Screen {
 
         context.drawTextWithShadow(textRenderer, "VISUAL MODULES", panelLeft + 20,
                 panelTop + 72, 0xFFF4EDFF);
-        context.drawTextWithShadow(textRenderer, "HUD EDITOR  •  C ZOOM  •  PERFORMANCE ENGINE",
+        context.drawTextWithShadow(textRenderer, "MOD MENU  •  HUD EDITOR  •  ZOOM  •  PERFORMANCE",
                 panelLeft + 20, panelTop + 88, 0xFFAA9BBF);
 
         context.drawTextWithShadow(textRenderer, "VEX  /  SETTINGS SAVED AUTOMATICALLY",
