@@ -100,9 +100,6 @@ public sealed class MinecraftInstaller
                     return;
 
                 var objectPath = Path.Combine(gameDirectory, "assets", "objects", hash[..2], hash);
-                if (File.Exists(objectPath))
-                    return;
-
                 await semaphore.WaitAsync(cancellationToken);
                 try
                 {
