@@ -66,11 +66,8 @@ public final class VexZoomScreen extends Screen {
     }
 
     private void refreshFovButtons() {
-        if (children().size() >= 4) {
-            // The first three controls are the toggle and FOV decrement/increment.
-            // The reset control is rebuilt to display the current value in its label.
-            clearAndInit();
-        }
+        // Rebuild labels after changing the value.
+        clearAndInit();
     }
 
     @Override
