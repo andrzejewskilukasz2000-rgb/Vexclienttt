@@ -39,6 +39,23 @@ public abstract class ClientMenuMixin {
         float eased = 1.0F - (float) Math.pow(1.0F - progress, 3.0F);
         int alpha = Math.round(24.0F * eased);
 
+        // Subtle ambient particles add depth without covering the vanilla controls.
+        // Their positions are deterministic, so the effect needs no per-frame allocations.
+        long particleClock = System.nanoTime() / 1_000_000L;
+        for (int i = 0; i < 22; i++) {
+            double seed = i * 2.399963229728653;
+            double drift = particleClock * (0.00010 + (i % 4) * 0.000025);
+            int px = Math.floorMod((int) (Math.sin(seed) * 10000
+                    + Math.cos(drift + seed) * screen.width * 0.16), Math.max(1, screen.width));
+            int py = 38 + Math.floorMod((int) (Math.cos(seed * 1.7) * 10000
+                    + Math.sin(drift * 0.8 + seed) * Math.max(1, screen.height - 70)),
+                    Math.max(1, screen.height - 60));
+            int particleAlpha = 18 + (int) ((Math.sin(drift * 2.0 + seed) + 1.0) * 15);
+            int particleSize = i % 7 == 0 ? 2 : 1;
+            context.fill(px, py, px + particleSize, py + particleSize,
+                    (particleAlpha << 24) | 0xB58CFF);
+        }
+
         // Paint soft Vex cards before Minecraft draws the real controls on top.
         // This keeps every original button and list interaction intact.
         for (var child : screen.children()) {
