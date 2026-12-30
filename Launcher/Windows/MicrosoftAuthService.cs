@@ -22,30 +22,30 @@ public sealed class MicrosoftAuthService
             .Build();
 
     public async Task<MinecraftAccount> SignInAsync(
-        Func<string, Task> deviceCodeCallback,
+        Func<string, string?, Task> deviceCodeCallback,
         CancellationToken cancellationToken = default)
     {
         await deviceCodeCallback(
-            "Microsoft sign-in is starting. Follow the device sign-in instructions when they appear.");
+            "Microsoft sign-in is starting. Follow the device sign-in instructions when they appear.", null);
 
         var microsoftResult = await _msal.AcquireTokenWithDeviceCode(
                 Scopes,
-                code => deviceCodeCallback(code.Message))
+                code => deviceCodeCallback(code.Message, code.UserCode))
             .ExecuteAsync(cancellationToken);
 
-        await deviceCodeCallback("Microsoft account verified. Connecting to Xbox services...");
+        await deviceCodeCallback("Microsoft account verified. Connecting to Xbox services...", null);
         var xbox = await AuthenticateXboxAsync(microsoftResult.AccessToken, cancellationToken);
 
-        await deviceCodeCallback("Xbox authentication complete. Verifying the Xbox security token...");
+        await deviceCodeCallback("Xbox authentication complete. Verifying the Xbox security token...", null);
         var xsts = await AuthorizeXstsAsync(xbox.Token, cancellationToken);
 
-        await deviceCodeCallback("Xbox security check complete. Requesting Minecraft access...");
+        await deviceCodeCallback("Xbox security check complete. Requesting Minecraft access...", null);
         var minecraftToken = await LoginMinecraftAsync(xsts.UserHash, xsts.Token, cancellationToken);
 
-        await deviceCodeCallback("Minecraft access received. Checking Java Edition ownership...");
+        await deviceCodeCallback("Minecraft access received. Checking Java Edition ownership...", null);
         await VerifyOwnershipAsync(minecraftToken, cancellationToken);
 
-        await deviceCodeCallback("Ownership verified. Loading your Minecraft profile...");
+        await deviceCodeCallback("Ownership verified. Loading your Minecraft profile...", null);
         var profile = await GetMinecraftProfileAsync(minecraftToken, cancellationToken);
 
         return new MinecraftAccount(
