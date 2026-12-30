@@ -20,6 +20,7 @@ public final class VexTitleScreen extends Screen {
     private static final int PURPLE = 0xFF9B6BDF;
     private static final int PANEL = 0xE90D0917;
     private final List<MenuButton> vexButtons = new ArrayList<>();
+    private long openedAt;
 
     public VexTitleScreen() {
         super(Text.literal("Vex Client"));
@@ -27,6 +28,7 @@ public final class VexTitleScreen extends Screen {
 
     @Override
     protected void init() {
+        openedAt = System.nanoTime();
         clearChildren();
         vexButtons.clear();
 
@@ -105,10 +107,21 @@ public final class VexTitleScreen extends Screen {
 
         int scanX = (int) ((now / 8_000_000L) % Math.max(1, width + 140)) - 140;
         context.fill(scanX, 52, scanX + 140, 54, blendPurple(pulse));
+        // A subtle animated accent under the brand keeps the title screen alive.
+        int accentWidth = Math.round(width * (0.18F + pulse * 0.12F));
+        context.fill(0, 54, accentWidth, 55, 0x553F2B5B);
 
         drawBrand(context);
+
+        long elapsed = Math.max(0L, now - openedAt);
+        float entrance = Math.min(1.0F, elapsed / 480_000_000.0F);
+        float easedEntrance = 1.0F - (float) Math.pow(1.0F - entrance, 3.0F);
+        float heroOffset = (1.0F - easedEntrance) * 13.0F;
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(0.0F, heroOffset);
         drawHero(context, pulse);
         drawStatusPanel(context, pulse);
+        context.getMatrices().popMatrix();
         drawFooter(context);
 
         super.render(context, mouseX, mouseY, delta);
@@ -220,9 +233,10 @@ public final class VexTitleScreen extends Screen {
             background = hovered ? 0xFF30203F : 0xFF171120;
         }
 
+        int hoverGlow = hovered ? blendPurple(0.55F + pulse * 0.45F) : 0xFF493360;
         context.fill(button.x - 1, button.y - 1,
                 button.x + button.width + 1, button.y + button.height + 1,
-                hovered ? 0xFFB99AFF : 0xFF493360);
+                hoverGlow);
         context.fill(button.x, button.y,
                 button.x + button.width, button.y + button.height, background);
         context.fill(button.x, button.y, button.x + 3,
