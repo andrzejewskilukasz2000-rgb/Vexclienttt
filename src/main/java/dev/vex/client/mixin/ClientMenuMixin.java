@@ -54,8 +54,19 @@ public abstract class ClientMenuMixin {
         context.drawTextWithShadow(client.textRenderer,
                 multiplayer ? "SERVER BROWSER" : "WORLD LIBRARY",
                 112, 8, 0xFFE7DDF8);
+        // Active-section marker: a short animated purple underline.
+        int markerWidth = multiplayer ? 82 : 78;
+        int markerX = multiplayer ? 112 : 112;
+        int markerProgress = Math.round(markerWidth * eased);
+        context.fill(markerX, 29, markerX + markerProgress, 31, accent);
         context.drawTextWithShadow(client.textRenderer, "1.21.11  /  FABRIC",
                 Math.max(12, width - 112), 12, 0xFFB9A8D0);
+        if (width > 420) {
+            context.fill(width - 91, 8, width - 12, 26, 0xA51D1429);
+            context.fill(width - 91, 8, width - 89, 26, accent);
+            context.drawTextWithShadow(client.textRenderer, "VEX ACTIVE",
+                    width - 82, 13, 0xFFE8DFFF);
+        }
 
         // A compact branded rail, kept clear of the vanilla interactive area.
         int railWidth = Math.min(132, Math.max(0, width / 5));
@@ -70,6 +81,21 @@ public abstract class ClientMenuMixin {
                     railX + 12, 82, 0xFFFFFFFF);
             context.drawTextWithShadow(client.textRenderer, "PURPLE EDITION",
                     railX + 12, 98, 0xFFAA91D8);
+
+            // Compact animated section card, purely visual and outside vanilla controls.
+            int cardTop = 126;
+            int cardRight = railX + railWidth - 12;
+            context.fill(railX + 10, cardTop, cardRight, cardTop + 43, 0x80302442);
+            context.fill(railX + 10, cardTop, railX + 12, cardTop + 43, accent);
+            context.drawTextWithShadow(client.textRenderer,
+                    multiplayer ? "ONLINE MODE" : "LOCAL MODE",
+                    railX + 18, cardTop + 8, 0xFFF4EDFF);
+            context.drawTextWithShadow(client.textRenderer,
+                    multiplayer ? "Find your server" : "Pick a world",
+                    railX + 18, cardTop + 23, 0xFFB9A8D0);
+            int pulseWidth = 12 + (int)(wave * 24);
+            context.fill(railX + 18, cardTop + 36,
+                    Math.min(cardRight - 5, railX + 18 + pulseWidth), cardTop + 38, accent);
         }
 
         // Footer status strip.
