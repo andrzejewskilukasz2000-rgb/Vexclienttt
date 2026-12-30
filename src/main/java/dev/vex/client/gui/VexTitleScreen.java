@@ -20,7 +20,6 @@ public final class VexTitleScreen extends Screen {
     private static final int PURPLE = 0xFF9B6BDF;
     private static final int PANEL = 0xE90D0917;
     private final List<MenuButton> vexButtons = new ArrayList<>();
-    private long openedAt = System.nanoTime();
 
     public VexTitleScreen() {
         super(Text.literal("Vex Client"));
@@ -98,8 +97,6 @@ public final class VexTitleScreen extends Screen {
         renderBackground(context, mouseX, mouseY, delta);
 
         long now = System.nanoTime();
-        float elapsed = (now - openedAt) / 1_000_000_000.0f;
-        float appear = Math.min(1.0f, Math.max(0.0f, elapsed / 0.48f));
         float pulse = (float) ((Math.sin(now / 520_000_000.0) + 1.0) * 0.5);
 
         context.fill(0, 0, width, height, 0xD9080610);
@@ -120,10 +117,6 @@ public final class VexTitleScreen extends Screen {
             drawButtonFace(context, button, mouseX, mouseY, pulse);
         }
 
-        int fadeAlpha = (int) ((1.0f - appear) * 120.0f);
-        if (fadeAlpha > 0) {
-            context.fill(0, 0, width, height, fadeAlpha << 24);
-        }
     }
 
     private void drawBrand(DrawContext context) {
