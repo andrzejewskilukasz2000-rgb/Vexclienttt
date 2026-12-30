@@ -38,6 +38,8 @@ public final class VexClient implements ClientModInitializer {
     private static int hudX = 9;
     private static int hudY = 5;
     private static int hudAccent = 0;
+    private static final int[] HUD_ELEMENT_X = new int[5];
+    private static final int[] HUD_ELEMENT_Y = new int[5];
     private static final int[] HUD_ACCENTS = {
             0xFFB58CFF, 0xFF62D6FF, 0xFFFF8FCB, 0xFF9BE7A5
     };
@@ -65,6 +67,10 @@ public final class VexClient implements ClientModInitializer {
             hudX = Math.max(0, Integer.parseInt(settings.getProperty("hud.x", "9")));
             hudY = Math.max(0, Integer.parseInt(settings.getProperty("hud.y", "5")));
             hudAccent = Math.floorMod(Integer.parseInt(settings.getProperty("hud.accent", "0")), HUD_ACCENTS.length);
+            for (int i = 0; i < 5; i++) {
+                HUD_ELEMENT_X[i] = Integer.parseInt(settings.getProperty("hud.element." + i + ".x", "0"));
+                HUD_ELEMENT_Y[i] = Integer.parseInt(settings.getProperty("hud.element." + i + ".y", "0"));
+            }
         } catch (IOException exception) {
             System.err.println("[Vex Client] Could not load settings: " + exception.getMessage());
         }
@@ -84,6 +90,10 @@ public final class VexClient implements ClientModInitializer {
         settings.setProperty("hud.x", Integer.toString(hudX));
         settings.setProperty("hud.y", Integer.toString(hudY));
         settings.setProperty("hud.accent", Integer.toString(hudAccent));
+        for (int i = 0; i < 5; i++) {
+            settings.setProperty("hud.element." + i + ".x", Integer.toString(HUD_ELEMENT_X[i]));
+            settings.setProperty("hud.element." + i + ".y", Integer.toString(HUD_ELEMENT_Y[i]));
+        }
 
         Path path = settingsPath();
         try {
@@ -100,6 +110,26 @@ public final class VexClient implements ClientModInitializer {
     public static int getHudY() { return hudY; }
     public static int getHudAccent() { return HUD_ACCENTS[hudAccent]; }
     public static int getHudAccentIndex() { return hudAccent; }
+    public static int getHudElementX(int element) { return HUD_ELEMENT_X[clampHudElement(element)]; }
+    public static int getHudElementY(int element) { return HUD_ELEMENT_Y[clampHudElement(element)]; }
+
+    private static int clampHudElement(int element) {
+        return Math.max(0, Math.min(4, element));
+    }
+
+    public static void moveHudElement(int element, int deltaX, int deltaY) {
+        int index = clampHudElement(element);
+        HUD_ELEMENT_X[index] = Math.max(-10000, Math.min(10000, HUD_ELEMENT_X[index] + deltaX));
+        HUD_ELEMENT_Y[index] = Math.max(-10000, Math.min(10000, HUD_ELEMENT_Y[index] + deltaY));
+        saveSettings();
+    }
+
+    public static void resetHudElement(int element) {
+        int index = clampHudElement(element);
+        HUD_ELEMENT_X[index] = 0;
+        HUD_ELEMENT_Y[index] = 0;
+        saveSettings();
+    }
 
     public static void moveHud(int deltaX, int deltaY) {
         hudX = Math.max(0, Math.min(10000, hudX + deltaX));
