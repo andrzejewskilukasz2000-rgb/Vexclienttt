@@ -1,5 +1,6 @@
 package dev.vex.client.mixin;
 
+import dev.vex.client.VexClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,7 +30,8 @@ public abstract class ScreenTransitionMixin {
 
         Screen screen = (Screen) (Object) this;
         long elapsedNanos = Math.max(0L, System.nanoTime() - vex$transitionStartedAt);
-        float progress = Math.min(1.0F, elapsedNanos / 420_000_000.0F);
+        float duration = 700_000_000.0F - (VexClient.getAnimationSpeed() - 1) * 145_000_000.0F;
+        float progress = Math.min(1.0F, elapsedNanos / duration);
         if (progress >= 1.0F) return;
 
         int alpha = Math.max(0, Math.min(72, Math.round((1.0F - progress) * 72.0F)));
