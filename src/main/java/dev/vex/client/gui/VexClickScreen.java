@@ -9,7 +9,10 @@ import net.minecraft.text.Text;
 public final class VexClickScreen extends Screen {
     private static final int PANEL_WIDTH = 360;
     private static final int PANEL_HEIGHT = 258;
-    private int animationTicks;
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
+    private boolean compact;
 
     public VexClickScreen() {
         super(Text.literal("Vex Client"));
@@ -17,34 +20,54 @@ public final class VexClickScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - PANEL_HEIGHT) / 2;
+        clearChildren();
+        panelWidth = Math.min(PANEL_WIDTH, Math.max(280, width - 24));
+        panelLeft = (width - panelWidth) / 2;
+        panelTop = Math.max(12, (height - PANEL_HEIGHT) / 2);
+        compact = panelWidth < 340;
 
-        addDrawableChild(ButtonWidget.builder(hudLabel(), button -> {
+        int innerWidth = panelWidth - 40;
+        int gap = compact ? 0 : 10;
+        int columnWidth = compact ? innerWidth : (innerWidth - gap) / 2;
+        int firstX = panelLeft + 20;
+        int secondX = compact ? firstX : firstX + columnWidth + gap;
+        int firstY = panelTop + 92;
+        int rowGap = 33;
+
+        addDrawableChild(toggleButton(hudLabel(), firstX, firstY, columnWidth, button -> {
             VexClient.setHudEnabled(!VexClient.isHudEnabled());
             button.setMessage(hudLabel());
-        }).dimensions(left + 20, top + 92, 154, 25).build());
+        }));
 
-        addDrawableChild(ButtonWidget.builder(fpsLabel(), button -> {
+        addDrawableChild(toggleButton(fpsLabel(), secondX, firstY, columnWidth, button -> {
             VexClient.setFpsEnabled(!VexClient.isFpsEnabled());
             button.setMessage(fpsLabel());
-        }).dimensions(left + 186, top + 92, 154, 25).build());
+        }));
 
-        addDrawableChild(ButtonWidget.builder(pingLabel(), button -> {
+        int secondRowY = firstY + rowGap;
+        addDrawableChild(toggleButton(pingLabel(), firstX, secondRowY, columnWidth, button -> {
             VexClient.setPingEnabled(!VexClient.isPingEnabled());
             button.setMessage(pingLabel());
-        }).dimensions(left + 20, top + 125, 154, 25).build());
+        }));
 
-        addDrawableChild(ButtonWidget.builder(coordsLabel(), button -> {
+        addDrawableChild(toggleButton(coordsLabel(), secondX, secondRowY, columnWidth, button -> {
             VexClient.setCoordinatesEnabled(!VexClient.areCoordinatesEnabled());
             button.setMessage(coordsLabel());
-        }).dimensions(left + 186, top + 125, 154, 25).build());
+        }));
 
+        int zoomY = compact ? secondRowY + 36 : panelTop + 169;
         addDrawableChild(ButtonWidget.builder(Text.literal("ZOOM  ·  HOLD C"), button -> {})
-                .dimensions(left + 20, top + 169, 320, 24).build());
+                .dimensions(firstX, zoomY, innerWidth, 24).build());
 
+        int doneY = compact ? zoomY + 34 : panelTop + 214;
         addDrawableChild(ButtonWidget.builder(Text.literal("DONE"), button -> close())
-                .dimensions(left + 20, top + 214, 320, 24).build());
+                .dimensions(firstX, doneY, innerWidth, 24).build());
+    }
+
+    private ButtonWidget toggleButton(Text label, int x, int y, int buttonWidth,
+                                      java.util.function.Consumer<ButtonWidget> action) {
+        return ButtonWidget.builder(label, action::accept)
+                .dimensions(x, y, buttonWidth, 25).build();
     }
 
     private static Text hudLabel() { return toggleLabel("HUD", VexClient.isHudEnabled()); }
@@ -57,28 +80,20 @@ public final class VexClickScreen extends Screen {
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (animationTicks < 12) animationTicks++;
-    }
-
-    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
 
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - PANEL_HEIGHT) / 2;
-        float progress = Math.min(1.0f, (animationTicks + delta) / 12.0f);
-        int slide = (int) ((1.0f - progress) * 12);
-
+        int panelHeight = compact ? 270 : PANEL_HEIGHT;
+        int bottom = Math.min(height - 8, panelTop + panelHeight);
         context.fill(0, 0, width, height, 0x77090013);
-        context.fill(left, top + slide, left + PANEL_WIDTH, top + PANEL_HEIGHT + slide, 0xF0181226);
-        context.fill(left, top + slide, left + PANEL_WIDTH, top + 3 + slide, 0xFFB58CFF);
-        context.fill(left + 18, top + 60 + slide, left + PANEL_WIDTH - 18, top + 61 + slide, 0xFF493064);
-        context.drawTextWithShadow(textRenderer, "VEX CLIENT", left + 20, top + 20 + slide, 0xFFB58CFF);
-        context.drawTextWithShadow(textRenderer, "CUSTOM CLIENT  /  1.21.11", left + 20, top + 38 + slide, 0xFFC9B9E8);
-        context.drawTextWithShadow(textRenderer, "HUD MODULES", left + 20, top + 73 + slide, 0xFFF4EDFF);
-        context.drawTextWithShadow(textRenderer, "Toggle each overlay element independently", left + 20, top + 199 + slide, 0xFFAA9BBF);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, bottom, 0xF0181226);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 3, 0xFFB58CFF);
+        context.fill(panelLeft + 18, panelTop + 60, panelLeft + panelWidth - 18, panelTop + 61, 0xFF493064);
+        context.drawTextWithShadow(textRenderer, "VEX CLIENT", panelLeft + 20, panelTop + 20, 0xFFB58CFF);
+        context.drawTextWithShadow(textRenderer, "CUSTOM CLIENT  /  1.21.11", panelLeft + 20, panelTop + 38, 0xFFC9B9E8);
+        context.drawTextWithShadow(textRenderer, "HUD MODULES", panelLeft + 20, panelTop + 73, 0xFFF4EDFF);
+        context.drawTextWithShadow(textRenderer, "Changes save automatically", panelLeft + 20,
+                panelTop + (compact ? 250 : 242), 0xFFAA9BBF);
 
         super.render(context, mouseX, mouseY, delta);
     }
