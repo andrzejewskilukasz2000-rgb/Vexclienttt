@@ -18,6 +18,16 @@ public final class VexHud {
         HudRenderCallback.EVENT.register(VexHud::render);
     }
 
+    private static void drawModule(DrawContext context, MinecraftClient client, String label, int x, int y, int textColor) {
+        int width = Math.min(client.getWindow().getScaledWidth() - 10,
+                client.textRenderer.getWidth(label) + 16);
+        int safeX = Math.max(5, Math.min(x, client.getWindow().getScaledWidth() - width - 5));
+        int safeY = Math.max(5, Math.min(y, client.getWindow().getScaledHeight() - 18));
+        context.fill(safeX - 1, safeY - 2, safeX + width, safeY + 13, 0xB80D0917);
+        context.fill(safeX - 1, safeY - 2, safeX + 1, safeY + 13, VexClient.getHudAccent());
+        context.drawTextWithShadow(client.textRenderer, label, safeX + 5, safeY, textColor);
+    }
+
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden || !VexClient.isHudEnabled()) {
@@ -27,41 +37,16 @@ public final class VexHud {
         int x = VexClient.getHudX();
         int top = VexClient.getHudY();
         int row = top + 5;
-        int enabledRows = (VexClient.isFpsEnabled() ? 1 : 0)
-                + (VexClient.isPingEnabled() ? 1 : 0)
-                + (VexClient.areCoordinatesEnabled() ? 1 : 0)
-                + (VexClient.isArmorHudEnabled() ? 1 : 0)
-                + (VexClient.isPotionHudEnabled() ? Math.min(3, client.player.getStatusEffects().size()) : 0);
-        int panelWidth = 125;
+        int accent = VexClient.getHudAccent();
+        x = Math.max(5, Math.min(x, client.getWindow().getScaledWidth() - 70));
+        top = Math.max(5, Math.min(top, client.getWindow().getScaledHeight() - 22));
+        drawModule(context, client, "VEX CLIENT", x, top, accent);
+        row = top + 22;
         String coordinates = String.format("%.1f %.1f %.1f",
                 client.player.getX(), client.player.getY(), client.player.getZ());
-        if (VexClient.areCoordinatesEnabled()) {
-            panelWidth = Math.max(panelWidth,
-                    client.textRenderer.getWidth("XYZ " + coordinates) + 18);
-        }
-        if (VexClient.isArmorHudEnabled()) {
-            panelWidth = Math.max(panelWidth, client.textRenderer.getWidth("ARMOR 100%  100%  100%  100%") + 18);
-        }
-        if (VexClient.isPotionHudEnabled()) {
-            for (StatusEffectInstance effect : client.player.getStatusEffects()) {
-                panelWidth = Math.max(panelWidth,
-                        client.textRenderer.getWidth("EFFECT " + effect.getEffectType().value().getName().getString() + " VIII") + 18);
-            }
-        }
-        int panelHeight = 23 + enabledRows * 12;
-        x = Math.max(5, Math.min(x, Math.max(5, client.getWindow().getScaledWidth() - panelWidth - 5)));
-        top = Math.max(5, Math.min(top, Math.max(5, client.getWindow().getScaledHeight() - panelHeight - 5)));
-        row = top + 5;
-        int accent = VexClient.getHudAccent();
-
-        context.fill(x - 5, top, x - 5 + panelWidth, top + panelHeight, 0x68120B1D);
-        context.fill(x - 5, top, x - 5 + panelWidth, top + 2, accent);
-        context.drawTextWithShadow(client.textRenderer, "VEX CLIENT", x, row, accent);
-        row += 14;
 
         if (VexClient.isFpsEnabled()) {
-            context.drawTextWithShadow(client.textRenderer,
-                    Formatting.GRAY + "FPS " + Formatting.WHITE + client.getCurrentFps(),
+            drawModule(context, client, "FPS " + client.getCurrentFps(),
                     x + VexClient.getHudElementX(0), row + VexClient.getHudElementY(0), 0xFFF5EEFF);
             row += 12;
         }
@@ -76,15 +61,13 @@ public final class VexHud {
                 var playerEntry = client.player.networkHandler.getPlayerListEntry(client.player.getUuid());
                 pingLabel = playerEntry == null ? "N/A" : playerEntry.getLatency() + "ms";
             }
-            context.drawTextWithShadow(client.textRenderer,
-                    Formatting.GRAY + "PING " + Formatting.WHITE + pingLabel,
+            drawModule(context, client, "PING " + pingLabel,
                     x + VexClient.getHudElementX(1), row + VexClient.getHudElementY(1), 0xFFF5EEFF);
             row += 12;
         }
 
         if (VexClient.areCoordinatesEnabled()) {
-            context.drawTextWithShadow(client.textRenderer,
-                    Formatting.GRAY + "XYZ " + Formatting.WHITE + coordinates,
+            drawModule(context, client, "XYZ " + coordinates,
                     x + VexClient.getHudElementX(2), row + VexClient.getHudElementY(2), 0xFFF5EEFF);
             row += 12;
         }
@@ -103,8 +86,8 @@ public final class VexHud {
                     armor.append(percent).append("%  ");
                 }
             }
-            context.drawTextWithShadow(client.textRenderer,
-                    Formatting.GRAY + armor.toString(), x + VexClient.getHudElementX(3), row + VexClient.getHudElementY(3), 0xFFF5EEFF);
+            drawModule(context, client, armor.toString(),
+                    x + VexClient.getHudElementX(3), row + VexClient.getHudElementY(3), 0xFFF5EEFF);
             row += 12;
         }
 
@@ -115,9 +98,8 @@ public final class VexHud {
                 String name = effect.getEffectType().value().getName().getString();
                 String amplifier = effect.getAmplifier() > 0
                         ? " " + (effect.getAmplifier() + 1) : "";
-                context.drawTextWithShadow(client.textRenderer,
-                        Formatting.GRAY + "EFFECT " + Formatting.WHITE + name + amplifier,
-                        x + VexClient.getHudElementX(4), row + VexClient.getHudElementY(4), 0xFFF5EEFF);
+                drawModule(context, client, name + amplifier,
+                        x + VexClient.getHudElementX(4), row + VexClient.getHudElementY(4) + shown * 15, 0xFFF5EEFF);
                 row += 12;
                 shown++;
             }
