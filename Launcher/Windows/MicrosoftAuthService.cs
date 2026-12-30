@@ -32,16 +32,12 @@ public sealed class MicrosoftAuthService
             .ExecuteAsync(cancellationToken);
         var xbox = await AuthenticateXboxAsync(microsoftResult.AccessToken, cancellationToken);
 
-        await deviceCodeCallback("Xbox authentication complete. Verifying the Xbox security token...", null);
         var xsts = await AuthorizeXstsAsync(xbox.Token, cancellationToken);
 
-        await deviceCodeCallback("Xbox security check complete. Requesting Minecraft access...", null);
         var minecraftToken = await LoginMinecraftAsync(xsts.UserHash, xsts.Token, cancellationToken);
 
-        await deviceCodeCallback("Minecraft access received. Checking Java Edition ownership...", null);
         await VerifyOwnershipAsync(minecraftToken, cancellationToken);
 
-        await deviceCodeCallback("Ownership verified. Loading your Minecraft profile...", null);
         var profile = await GetMinecraftProfileAsync(minecraftToken, cancellationToken);
 
         return new MinecraftAccount(
