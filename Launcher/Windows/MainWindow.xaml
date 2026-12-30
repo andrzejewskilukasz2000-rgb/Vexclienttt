@@ -285,12 +285,12 @@
                             </Grid.ColumnDefinitions>
                             <TextBox x:Name="ModSearchBox" Style="{StaticResource DarkTextBox}" Height="44"
                                      Text="sodium" ToolTip="Search Modrinth mods" KeyDown="ModSearchBox_KeyDown"/>
-                            <Button Grid.Column="1" Content="SEARCH MODRINTH" Click="SearchMods_Click"
+                            <Button Grid.Column="1" x:Name="ModSearchButton" Content="SEARCH MODRINTH" Click="SearchMods_Click"
                                     Style="{StaticResource PrimaryButton}" Margin="10,0,0,0" Padding="18,10"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="2" Background="#111923" CornerRadius="13" BorderBrush="#233143" BorderThickness="1" Padding="8">
-                        <ListBox x:Name="ModResultsList" Background="Transparent" BorderThickness="0"
+                        <ListBox x:Name="ModResultsList" SelectionChanged="ModResultsList_SelectionChanged" Background="Transparent" BorderThickness="0"
                                  Foreground="#F4F7FB" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
