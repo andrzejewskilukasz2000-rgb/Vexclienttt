@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "vexclient",
+  "version": "${version}",
+  "name": "Vex Client",
+  "description": "A lightweight client-side utility and HUD mod.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.vex.client.VexClient"
+    ]
+  },
+  "mixins": [
+    "vexclient.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
