@@ -56,9 +56,6 @@ public final class VexClickScreen extends Screen {
         }));
 
         int zoomY = compact ? secondRowY + 36 : panelTop + 169;
-        addDrawableChild(ButtonWidget.builder(Text.literal("ZOOM  ·  HOLD C"), button -> {})
-                .dimensions(firstX, zoomY, innerWidth, 24).build());
-
         int doneY = compact ? zoomY + 34 : panelTop + 214;
         addDrawableChild(ButtonWidget.builder(Text.literal("DONE"), button -> close())
                 .dimensions(firstX, doneY, innerWidth, 24).build());
@@ -92,6 +89,9 @@ public final class VexClickScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "VEX CLIENT", panelLeft + 20, panelTop + 20, 0xFFB58CFF);
         context.drawTextWithShadow(textRenderer, "CUSTOM CLIENT  /  1.21.11", panelLeft + 20, panelTop + 38, 0xFFC9B9E8);
         context.drawTextWithShadow(textRenderer, "HUD MODULES", panelLeft + 20, panelTop + 73, 0xFFF4EDFF);
+        int zoomInfoY = compact ? panelTop + 161 : panelTop + 169;
+        context.fill(panelLeft + 20, zoomInfoY, panelLeft + panelWidth - 20, zoomInfoY + 24, 0xFF2A203B);
+        context.drawTextWithShadow(textRenderer, "ZOOM  ·  HOLD C", panelLeft + 30, zoomInfoY + 8, 0xFFC9B9E8);
         context.drawTextWithShadow(textRenderer, "Changes save automatically", panelLeft + 20,
                 panelTop + (compact ? 250 : 242), 0xFFAA9BBF);
 
