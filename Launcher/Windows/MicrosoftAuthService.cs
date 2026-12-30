@@ -25,16 +25,27 @@ public sealed class MicrosoftAuthService
         Func<string, Task> deviceCodeCallback,
         CancellationToken cancellationToken = default)
     {
+        await deviceCodeCallback(
+            "Microsoft sign-in is starting. Follow the device sign-in instructions when they appear.");
+
         var microsoftResult = await _msal.AcquireTokenWithDeviceCode(
                 Scopes,
                 code => deviceCodeCallback(code.Message))
             .ExecuteAsync(cancellationToken);
 
+        await deviceCodeCallback("Microsoft account verified. Connecting to Xbox services...");
         var xbox = await AuthenticateXboxAsync(microsoftResult.AccessToken, cancellationToken);
+
+        await deviceCodeCallback("Xbox authentication complete. Verifying the Xbox security token...");
         var xsts = await AuthorizeXstsAsync(xbox.Token, cancellationToken);
+
+        await deviceCodeCallback("Xbox security check complete. Requesting Minecraft access...");
         var minecraftToken = await LoginMinecraftAsync(xsts.UserHash, xsts.Token, cancellationToken);
 
+        await deviceCodeCallback("Minecraft access received. Checking Java Edition ownership...");
         await VerifyOwnershipAsync(minecraftToken, cancellationToken);
+
+        await deviceCodeCallback("Ownership verified. Loading your Minecraft profile...");
         var profile = await GetMinecraftProfileAsync(minecraftToken, cancellationToken);
 
         return new MinecraftAccount(
