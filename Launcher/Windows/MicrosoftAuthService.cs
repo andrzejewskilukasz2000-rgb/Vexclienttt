@@ -65,8 +65,9 @@ public sealed class MicrosoftAuthService
         };
 
         using var response = await PostJsonAsync(
-            "https://user.auth.xboxlive.com/user/authenticate", body, cancellationToken);
-        using var json = await ReadJsonAsync(response, cancellationToken);
+            "https://user.auth.xboxlive.com/user/authenticate", body, cancellationToken,
+            "Xbox sign-in");
+        using var json = await ReadJsonAsync(response, cancellationToken, "Xbox sign-in");
 
         return new XboxToken(
             RequiredString(json.RootElement, "Token"),
@@ -89,12 +90,13 @@ public sealed class MicrosoftAuthService
         };
 
         using var response = await PostJsonAsync(
-            "https://xsts.auth.xboxlive.com/xsts/authorize", body, cancellationToken);
+            "https://xsts.auth.xboxlive.com/xsts/authorize", body, cancellationToken,
+            "Xbox security verification");
 
         if (!response.IsSuccessStatusCode)
             await ThrowServiceErrorAsync(response, "Xbox account verification", cancellationToken);
 
-        using var json = await ReadJsonAsync(response, cancellationToken);
+        using var json = await ReadJsonAsync(response, cancellationToken, "Xbox security verification");
         var claims = json.RootElement.GetProperty("DisplayClaims").GetProperty("xui")[0];
 
         return new XstsToken(
@@ -114,8 +116,9 @@ public sealed class MicrosoftAuthService
         };
 
         using var response = await PostJsonAsync(
-            "https://api.minecraftservices.com/authentication/login_with_xbox", body, cancellationToken);
-        using var json = await ReadJsonAsync(response, cancellationToken);
+            "https://api.minecraftservices.com/authentication/login_with_xbox", body, cancellationToken,
+            "Minecraft token exchange");
+        using var json = await ReadJsonAsync(response, cancellationToken, "Minecraft token exchange");
         return RequiredString(json.RootElement, "access_token");
     }
 
@@ -128,7 +131,7 @@ public sealed class MicrosoftAuthService
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", minecraftToken);
 
         using var response = await Http.SendAsync(request, cancellationToken);
-        using var json = await ReadJsonAsync(response, cancellationToken);
+        using var json = await ReadJsonAsync(response, cancellationToken, "Minecraft ownership check");
 
         var ownsJava = json.RootElement.TryGetProperty("items", out var items) &&
             items.ValueKind == JsonValueKind.Array &&
@@ -150,7 +153,7 @@ public sealed class MicrosoftAuthService
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", minecraftToken);
 
         using var response = await Http.SendAsync(request, cancellationToken);
-        using var json = await ReadJsonAsync(response, cancellationToken);
+        using var json = await ReadJsonAsync(response, cancellationToken, "Minecraft profile lookup");
 
         return new MinecraftProfile(
             RequiredString(json.RootElement, "name"),
@@ -160,7 +163,8 @@ public sealed class MicrosoftAuthService
     private static async Task<HttpResponseMessage> PostJsonAsync(
         string url,
         object body,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string operation)
     {
         var content = new StringContent(
             JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
@@ -169,7 +173,7 @@ public sealed class MicrosoftAuthService
         {
             var response = await Http.PostAsync(url, content, cancellationToken);
             if (!response.IsSuccessStatusCode && !url.Contains("xsts.auth.xboxlive.com", StringComparison.Ordinal))
-                await ThrowServiceErrorAsync(response, "Account authentication", cancellationToken);
+                await ThrowServiceErrorAsync(response, operation, cancellationToken);
             return response;
         }
         finally
@@ -180,10 +184,11 @@ public sealed class MicrosoftAuthService
 
     private static async Task<JsonDocument> ReadJsonAsync(
         HttpResponseMessage response,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string operation = "Account authentication")
     {
         if (!response.IsSuccessStatusCode)
-            await ThrowServiceErrorAsync(response, "Account authentication", cancellationToken);
+            await ThrowServiceErrorAsync(response, operation, cancellationToken);
 
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
         return await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
@@ -195,6 +200,7 @@ public sealed class MicrosoftAuthService
         CancellationToken cancellationToken)
     {
         var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        var host = response.RequestMessage?.RequestUri?.Host ?? "unknown service";
         var detail = "The service rejected the request.";
         try
         {
@@ -217,13 +223,15 @@ public sealed class MicrosoftAuthService
             }
             else if (root.TryGetProperty("error", out var errorName))
                 detail = errorName.GetString() ?? detail;
+            else if (root.TryGetProperty("errorMessage", out var errorMessage))
+                detail = errorMessage.GetString() ?? detail;
         }
         catch (JsonException)
         {
             // Do not display raw response bodies because they can contain sensitive diagnostic data.
         }
 
-        throw new InvalidOperationException($"{operation} failed: {detail} (HTTP {(int)response.StatusCode}).");
+        throw new InvalidOperationException($"{operation} failed at {host}: {detail} (HTTP {(int)response.StatusCode}).");
     }
 
     private static string RequiredString(JsonElement element, string property)
