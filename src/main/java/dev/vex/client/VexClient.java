@@ -34,6 +34,7 @@ public final class VexClient implements ClientModInitializer {
     private static boolean potionHudEnabled = true;
     private static boolean zoomEnabled = true;
     private static int zoomFov = 25;
+    private static int animationSpeed = 2;
 
     private static Path settingsPath() {
         return FabricLoader.getInstance().getConfigDir().resolve("vexclient.properties");
@@ -54,6 +55,7 @@ public final class VexClient implements ClientModInitializer {
             potionHudEnabled = Boolean.parseBoolean(settings.getProperty("hud.potions", "true"));
             zoomEnabled = Boolean.parseBoolean(settings.getProperty("zoom.enabled", "true"));
             zoomFov = Math.max(10, Math.min(60, Integer.parseInt(settings.getProperty("zoom.fov", "25"))));
+            animationSpeed = Math.max(1, Math.min(4, Integer.parseInt(settings.getProperty("ui.animation_speed", "2"))));
         } catch (IOException exception) {
             System.err.println("[Vex Client] Could not load settings: " + exception.getMessage());
         }
@@ -69,6 +71,7 @@ public final class VexClient implements ClientModInitializer {
         settings.setProperty("hud.potions", Boolean.toString(potionHudEnabled));
         settings.setProperty("zoom.enabled", Boolean.toString(zoomEnabled));
         settings.setProperty("zoom.fov", Integer.toString(zoomFov));
+        settings.setProperty("ui.animation_speed", Integer.toString(animationSpeed));
 
         Path path = settingsPath();
         try {
@@ -121,6 +124,12 @@ public final class VexClient implements ClientModInitializer {
     public static void setZoomEnabled(boolean enabled) {
         zoomEnabled = enabled;
         if (!enabled) zooming = false;
+        saveSettings();
+    }
+
+    public static int getAnimationSpeed() { return animationSpeed; }
+    public static void setAnimationSpeed(int speed) {
+        animationSpeed = Math.max(1, Math.min(4, speed));
         saveSettings();
     }
 
