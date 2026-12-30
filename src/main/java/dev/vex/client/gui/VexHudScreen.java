@@ -116,7 +116,9 @@ public final class VexHudScreen extends Screen {
                 panelTop + 85, 0xFF38264D);
         context.drawTextWithShadow(textRenderer, "FPS  /  PING  /  XYZ  /  ARMOR  /  POTION EFFECTS",
                 panelLeft + 20, panelTop + 96, 0xFFD8C8F0);
-        context.drawTextWithShadow(textRenderer, "HUD POSITION  /  MOVE 10 PX  /  SAVED AUTOMATICALLY",
+        context.drawTextWithShadow(textRenderer,
+                "POSITION  X: " + VexClient.getHudX() + "  Y: " + VexClient.getHudY()
+                        + "  /  MOVE 10 PX",
                 panelLeft + 20, panelTop + 205, 0xFFAA9BBF);
         super.render(context, mouseX, mouseY, delta);
     }
