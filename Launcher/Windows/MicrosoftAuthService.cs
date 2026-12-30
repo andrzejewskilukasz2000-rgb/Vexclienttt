@@ -22,18 +22,14 @@ public sealed class MicrosoftAuthService
             .Build();
 
     public async Task<MinecraftAccount> SignInAsync(
-        Func<string, string?, Task> deviceCodeCallback,
+        IntPtr parentWindowHandle,
         CancellationToken cancellationToken = default)
     {
-        await deviceCodeCallback(
-            "Microsoft sign-in is starting. Follow the device sign-in instructions when they appear.", null);
-
-        var microsoftResult = await _msal.AcquireTokenWithDeviceCode(
-                Scopes,
-                code => deviceCodeCallback(code.Message, code.UserCode))
+        // Use the system browser and localhost redirect instead of device codes.
+        // This avoids the code-entry failure while keeping authentication inside MSAL.
+        var microsoftResult = await _msal.AcquireTokenInteractive(Scopes)
+            .WithParentActivityOrWindow(parentWindowHandle)
             .ExecuteAsync(cancellationToken);
-
-        await deviceCodeCallback("Microsoft account verified. Connecting to Xbox services...", null);
         var xbox = await AuthenticateXboxAsync(microsoftResult.AccessToken, cancellationToken);
 
         await deviceCodeCallback("Xbox authentication complete. Verifying the Xbox security token...", null);
