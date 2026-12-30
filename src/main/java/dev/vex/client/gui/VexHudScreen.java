@@ -19,6 +19,10 @@ public final class VexHudScreen extends Screen {
     private int dragAreaTop;
     private int dragAreaRight;
     private int dragAreaBottom;
+    private int previewX;
+    private int previewY;
+    private int previewWidth = 42;
+    private int previewHeight = 12;
 
     public VexHudScreen(Screen parent) {
         super(Text.literal("Vex HUD Editor"));
@@ -135,8 +139,12 @@ public final class VexHudScreen extends Screen {
         context.fill(dragAreaLeft, dragAreaTop, dragAreaRight, dragAreaTop + 1, 0xFF68449A);
         context.drawTextWithShadow(textRenderer, "DRAG TO MOVE HUD", dragAreaLeft + 10,
                 dragAreaTop + 8, 0xFFB58CFF);
-        int previewX = dragAreaLeft + 12 + Math.floorMod(VexClient.getHudX(), Math.max(1, dragAreaRight - dragAreaLeft - 52));
-        int previewY = dragAreaTop + 24 + Math.floorMod(VexClient.getHudY(), Math.max(1, dragAreaBottom - dragAreaTop - 43));
+        int previewTravelX = Math.max(1, dragAreaRight - dragAreaLeft - previewWidth - 24);
+        int previewTravelY = Math.max(1, dragAreaBottom - dragAreaTop - previewHeight - 36);
+        int gameTravelX = Math.max(1, MinecraftClient.getInstance().getWindow().getScaledWidth() - previewWidth - 10);
+        int gameTravelY = Math.max(1, MinecraftClient.getInstance().getWindow().getScaledHeight() - previewHeight - 10);
+        previewX = dragAreaLeft + 12 + Math.round((float) VexClient.getHudX() / gameTravelX * previewTravelX);
+        previewY = dragAreaTop + 24 + Math.round((float) VexClient.getHudY() / gameTravelY * previewTravelY);
         context.fill(previewX, previewY, previewX + 42, previewY + 12, VexClient.getHudAccent());
         context.drawTextWithShadow(textRenderer, "VEX", previewX + 5, previewY + 2, 0xFF160D20);
         super.render(context, mouseX, mouseY, delta);
@@ -147,8 +155,8 @@ public final class VexHudScreen extends Screen {
         double mouseX = click.x();
         double mouseY = click.y();
         int button = click.button();
-        if (button == 0 && mouseX >= dragAreaLeft && mouseX <= dragAreaRight
-                && mouseY >= dragAreaTop && mouseY <= dragAreaBottom) {
+        if (button == 0 && mouseX >= previewX && mouseX <= previewX + previewWidth
+                && mouseY >= previewY && mouseY <= previewY + previewHeight) {
             draggingHud = true;
             return true;
         }
@@ -167,7 +175,13 @@ public final class VexHudScreen extends Screen {
     @Override
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         if (draggingHud && click.button() == 0) {
-            VexClient.moveHud((int) Math.round(deltaX), (int) Math.round(deltaY));
+            int previewTravelX = Math.max(1, dragAreaRight - dragAreaLeft - previewWidth - 24);
+            int previewTravelY = Math.max(1, dragAreaBottom - dragAreaTop - previewHeight - 36);
+            int gameTravelX = Math.max(1, MinecraftClient.getInstance().getWindow().getScaledWidth() - previewWidth - 10);
+            int gameTravelY = Math.max(1, MinecraftClient.getInstance().getWindow().getScaledHeight() - previewHeight - 10);
+            int moveX = (int) Math.round(deltaX * gameTravelX / (double) previewTravelX);
+            int moveY = (int) Math.round(deltaY * gameTravelY / (double) previewTravelY);
+            VexClient.moveHud(moveX, moveY);
             return true;
         }
         return super.mouseDragged(click, deltaX, deltaY);
