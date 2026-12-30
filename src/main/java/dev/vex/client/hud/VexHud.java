@@ -39,6 +39,15 @@ public final class VexHud {
             panelWidth = Math.max(panelWidth,
                     client.textRenderer.getWidth("XYZ " + coordinates) + 18);
         }
+        if (VexClient.isArmorHudEnabled()) {
+            panelWidth = Math.max(panelWidth, client.textRenderer.getWidth("ARMOR 100%  100%  100%  100%") + 18);
+        }
+        if (VexClient.isPotionHudEnabled()) {
+            for (StatusEffectInstance effect : client.player.getStatusEffects()) {
+                panelWidth = Math.max(panelWidth,
+                        client.textRenderer.getWidth("EFFECT " + effect.getEffectType().value().getName().getString() + " VIII") + 18);
+            }
+        }
         int panelHeight = 23 + enabledRows * 12;
 
         context.fill(x - 5, top, x - 5 + panelWidth, top + panelHeight, 0x68120B1D);
