@@ -157,12 +157,27 @@ public abstract class ClientMenuMixin {
                         && by >= 36 && by + bh <= height - 24;
                 boolean hovered = mouseX >= bx && mouseX < bx + bw
                         && mouseY >= by && mouseY < by + bh;
-                if (inContentArea && hovered) {
-                    int glow = 0xAA000000 | (accent & 0x00FFFFFF);
-                    context.fill(bx - 1, by - 1, bx + bw + 1, by, glow);
-                    context.fill(bx - 1, by + bh, bx + bw + 1, by + bh + 1, glow);
-                    context.fill(bx - 1, by, bx, by + bh, glow);
-                    context.fill(bx + bw, by, bx + bw + 1, by + bh, glow);
+                if (inContentArea) {
+                    // Small corner brackets frame each native control without covering its text.
+                    int frameAlpha = hovered ? 0xD8 : 0x72;
+                    int frameColor = (frameAlpha << 24) | (accent & 0x00FFFFFF);
+                    int arm = Math.min(12, Math.max(5, bw / 8));
+                    int thickness = hovered ? 2 : 1;
+                    context.fill(bx - 2, by - 2, bx - 2 + arm, by - 2 + thickness, frameColor);
+                    context.fill(bx - 2, by - 2, bx - 2 + thickness, by - 2 + arm, frameColor);
+                    context.fill(bx + bw + 2 - arm, by - 2, bx + bw + 2, by - 2 + thickness, frameColor);
+                    context.fill(bx + bw + 2 - thickness, by - 2, bx + bw + 2, by - 2 + arm, frameColor);
+                    context.fill(bx - 2, by + bh + 1 - thickness, bx - 2 + arm, by + bh + 1, frameColor);
+                    context.fill(bx - 2, by + bh + 1 - arm, bx - 2 + thickness, by + bh + 1, frameColor);
+                    context.fill(bx + bw + 2 - arm, by + bh + 1 - thickness, bx + bw + 2, by + bh + 1, frameColor);
+                    context.fill(bx + bw + 2 - thickness, by + bh + 1 - arm, bx + bw + 2, by + bh + 1, frameColor);
+                    if (hovered) {
+                        int glow = 0xAA000000 | (accent & 0x00FFFFFF);
+                        context.fill(bx - 1, by - 1, bx + bw + 1, by, glow);
+                        context.fill(bx - 1, by + bh, bx + bw + 1, by + bh + 1, glow);
+                        context.fill(bx - 1, by, bx, by + bh, glow);
+                        context.fill(bx + bw, by, bx + bw + 1, by + bh, glow);
+                    }
                 }
             }
         }
