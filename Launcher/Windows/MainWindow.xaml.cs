@@ -15,8 +15,11 @@ public partial class MainWindow : Window
     private const string VexModpackVersion = "1.21.11";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
     private readonly LauncherSettings _settings = LauncherSettings.Load();
+    private readonly MicrosoftAuthService _authService = new();
+    private MinecraftAccount? _signedInAccount;
     private bool _loadingVersions;
     private bool _installing;
+    private bool _signingIn;
 
     public MainWindow()
     {
@@ -352,6 +355,57 @@ public partial class MainWindow : Window
             FileName = path,
             UseShellExecute = true
         });
+    }
+
+    private async void SignInButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_signingIn)
+            return;
+
+        _signingIn = true;
+        SignInButton.IsEnabled = false;
+        SignInButton.Content = "WAITING FOR MICROSOFT...";
+        AccountStatusText.Text = "Starting secure Microsoft device sign-in...";
+
+        try
+        {
+            _signedInAccount = await _authService.SignInAsync(async message =>
+            {
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    AccountStatusText.Text = message;
+                    SignInButton.Content = "WAITING FOR SIGN-IN...";
+                });
+            });
+
+            AccountNameText.Text = _signedInAccount.PlayerName;
+            AccountStatusText.Text = "Minecraft Java ownership verified. Account connected for this session.";
+            SignInButton.Content = "MICROSOFT ACCOUNT CONNECTED";
+            SignInButton.IsEnabled = false;
+        }
+        catch (OperationCanceledException)
+        {
+            AccountStatusText.Text = "Microsoft sign-in was cancelled.";
+            SignInButton.Content = "SIGN IN WITH MICROSOFT";
+            SignInButton.IsEnabled = true;
+        }
+        catch (Exception ex)
+        {
+            _signedInAccount = null;
+            AccountNameText.Text = "Not signed in";
+            AccountStatusText.Text = "Sign-in could not be completed.";
+            SignInButton.Content = "TRY MICROSOFT SIGN-IN AGAIN";
+            SignInButton.IsEnabled = true;
+            MessageBox.Show(
+                ex.Message,
+                "Vex Client account sign-in",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _signingIn = false;
+        }
     }
 
     private void PlayButton_Click(object sender, RoutedEventArgs e)
