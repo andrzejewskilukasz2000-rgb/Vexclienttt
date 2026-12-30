@@ -6,6 +6,7 @@ public sealed class LauncherSettings
 {
     public string GameDirectory { get; set; } = string.Empty;
     public string SelectedVersion { get; set; } = "1.21.11";
+    public string FabricInstalledFor { get; set; } = string.Empty;
 
     private static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
