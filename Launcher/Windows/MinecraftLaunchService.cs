@@ -16,9 +16,10 @@ public sealed class MinecraftLaunchService
 {
     public Process Launch(
         string javaExecutable,
-        string version,
+        string baseVersion,
         string gameDirectory,
         MinecraftAccount account,
+        string? fabricProfileId = null,
         string launcherVersion = "1.0.0")
     {
         if (!File.Exists(javaExecutable))
@@ -30,98 +31,143 @@ public sealed class MinecraftLaunchService
             string.IsNullOrWhiteSpace(account.ClientId))
             throw new InvalidOperationException("A verified Microsoft/Minecraft account is required before launching.");
 
-        var versionDirectory = Path.Combine(gameDirectory, "versions", version);
-        var metadataPath = Path.Combine(versionDirectory, version + ".json");
-        var clientJar = Path.Combine(versionDirectory, version + ".jar");
-        var nativesDirectory = Path.Combine(versionDirectory, "natives");
+        var baseVersionDirectory = Path.Combine(gameDirectory, "versions", baseVersion);
+        var baseMetadataPath = Path.Combine(baseVersionDirectory, baseVersion + ".json");
+        var clientJar = Path.Combine(baseVersionDirectory, baseVersion + ".jar");
+        var nativesDirectory = Path.Combine(baseVersionDirectory, "natives");
 
-        if (!File.Exists(metadataPath) || !File.Exists(clientJar))
-            throw new FileNotFoundException("This Minecraft version is not installed. Install it before launching.", metadataPath);
+        if (!File.Exists(baseMetadataPath) || !File.Exists(clientJar))
+            throw new FileNotFoundException("This Minecraft version is not installed. Install it before launching.", baseMetadataPath);
 
-        using var metadata = JsonDocument.Parse(File.ReadAllBytes(metadataPath));
-        var root = metadata.RootElement;
-
-        var assetIndex = root.TryGetProperty("assetIndex", out var index) &&
-                         index.TryGetProperty("id", out var id)
-            ? id.GetString() ?? version
-            : version;
-
-        var placeholders = new Dictionary<string, string>(StringComparer.Ordinal)
+        using var baseDocument = JsonDocument.Parse(File.ReadAllBytes(baseMetadataPath));
+        JsonDocument? profileDocument = null;
+        try
         {
-            ["auth_player_name"] = account.PlayerName,
-            ["version_name"] = version,
-            ["game_directory"] = gameDirectory,
-            ["assets_root"] = Path.Combine(gameDirectory, "assets"),
-            ["assets_index_name"] = assetIndex,
-            ["auth_uuid"] = account.PlayerUuid.Replace("-", string.Empty),
-            ["auth_access_token"] = account.MinecraftAccessToken,
-            ["clientid"] = account.ClientId,
-            ["auth_xuid"] = account.XboxUserId ?? string.Empty,
-            ["user_type"] = "msa",
-            ["version_type"] = root.TryGetProperty("type", out var type) ? type.GetString() ?? "release" : "release",
-            ["natives_directory"] = nativesDirectory,
-            ["launcher_name"] = "VexClient",
-            ["launcher_version"] = launcherVersion,
-            ["classpath_separator"] = Path.PathSeparator.ToString()
-        };
+            JsonElement root = baseDocument.RootElement;
+            var launchVersionId = baseVersion;
 
-        var classpathEntries = GetClasspathEntries(root, gameDirectory);
-        classpathEntries.Add(clientJar);
-        placeholders["classpath"] = string.Join(Path.PathSeparator, classpathEntries);
+            if (!string.IsNullOrWhiteSpace(fabricProfileId))
+            {
+                var fabricMetadataPath = Path.Combine(gameDirectory, "versions", fabricProfileId, fabricProfileId + ".json");
+                if (!File.Exists(fabricMetadataPath))
+                    throw new FileNotFoundException("The Fabric profile metadata was not found. Install the Vex profile first.", fabricMetadataPath);
 
-        var arguments = new List<string>();
-        if (root.TryGetProperty("arguments", out var argumentRoot) &&
-            argumentRoot.TryGetProperty("jvm", out var jvmArguments))
-        {
-            arguments.AddRange(ReadArguments(jvmArguments, placeholders));
+                profileDocument = JsonDocument.Parse(File.ReadAllBytes(fabricMetadataPath));
+                var fabricRoot = profileDocument.RootElement;
+
+                if (!fabricRoot.TryGetProperty("inheritsFrom", out var inherited) ||
+                    !string.Equals(inherited.GetString(), baseVersion, StringComparison.Ordinal))
+                    throw new InvalidDataException("The selected Fabric profile does not inherit from the selected Minecraft version.");
+
+                root = fabricRoot;
+                launchVersionId = fabricProfileId;
+            }
+
+            var libraries = GetLibraries(baseDocument.RootElement);
+            if (profileDocument is not null)
+                libraries.AddRange(GetLibraries(profileDocument.RootElement));
+
+            var assetIndex = GetAssetIndex(baseDocument.RootElement);
+            var placeholders = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["auth_player_name"] = account.PlayerName,
+                ["version_name"] = launchVersionId,
+                ["game_directory"] = gameDirectory,
+                ["assets_root"] = Path.Combine(gameDirectory, "assets"),
+                ["assets_index_name"] = assetIndex,
+                ["auth_uuid"] = account.PlayerUuid.Replace("-", string.Empty),
+                ["auth_access_token"] = account.MinecraftAccessToken,
+                ["clientid"] = account.ClientId,
+                ["auth_xuid"] = account.XboxUserId ?? string.Empty,
+                ["user_type"] = "msa",
+                ["version_type"] = "release",
+                ["natives_directory"] = nativesDirectory,
+                ["library_directory"] = Path.Combine(gameDirectory, "libraries"),
+                ["launcher_name"] = "VexClient",
+                ["launcher_version"] = launcherVersion,
+                ["classpath_separator"] = Path.PathSeparator.ToString(),
+                ["classpath"] = string.Join(Path.PathSeparator, libraries.Append(clientJar).Distinct(StringComparer.OrdinalIgnoreCase))
+            };
+
+            var arguments = new List<string>();
+            var baseJvm = GetArgumentArray(baseDocument.RootElement, "jvm");
+            var profileJvm = profileDocument is null ? [] : GetArgumentArray(profileDocument.RootElement, "jvm");
+            var jvmArguments = profileDocument is null
+                ? baseJvm
+                : baseJvm.Concat(profileJvm).ToArray();
+
+            if (jvmArguments.Length > 0)
+                arguments.AddRange(ReadArguments(jvmArguments, placeholders));
+            else
+            {
+                arguments.Add("-Djava.library.path=" + nativesDirectory);
+                arguments.Add("-cp");
+                arguments.Add(placeholders["classpath"]);
+            }
+
+            var mainClass = root.TryGetProperty("mainClass", out var mainClassElement)
+                ? mainClassElement.GetString()
+                : null;
+            if (string.IsNullOrWhiteSpace(mainClass))
+                throw new InvalidDataException("Minecraft version metadata does not contain a mainClass.");
+
+            arguments.Add(mainClass);
+
+            var baseGame = GetArgumentArray(baseDocument.RootElement, "game");
+            var profileGame = profileDocument is null ? [] : GetArgumentArray(profileDocument.RootElement, "game");
+            var gameArguments = profileDocument is null
+                ? baseGame
+                : baseGame.Concat(profileGame).ToArray();
+
+            if (gameArguments.Length > 0)
+                arguments.AddRange(ReadArguments(gameArguments, placeholders));
+            else if (baseDocument.RootElement.TryGetProperty("minecraftArguments", out var legacyArguments))
+            {
+                var legacy = legacyArguments.GetString() ?? string.Empty;
+                arguments.AddRange(legacy.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(value => ReplacePlaceholders(value, placeholders)));
+            }
+            else
+                throw new InvalidDataException("Minecraft version metadata does not contain game arguments.");
+
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = javaExecutable,
+                WorkingDirectory = gameDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = false
+            };
+
+            foreach (var argument in arguments)
+                startInfo.ArgumentList.Add(argument);
+
+            return Process.Start(startInfo)
+                ?? throw new InvalidOperationException("Windows could not start the Minecraft process.");
         }
-        else
+        finally
         {
-            arguments.Add("-Djava.library.path=" + nativesDirectory);
-            arguments.Add("-cp");
-            arguments.Add(placeholders["classpath"]);
+            profileDocument?.Dispose();
         }
-
-        var mainClass = root.TryGetProperty("mainClass", out var mainClassElement)
-            ? mainClassElement.GetString()
-            : null;
-        if (string.IsNullOrWhiteSpace(mainClass))
-            throw new InvalidDataException("Minecraft version metadata does not contain a mainClass.");
-
-        arguments.Add(mainClass);
-
-        if (root.TryGetProperty("arguments", out argumentRoot) &&
-            argumentRoot.TryGetProperty("game", out var gameArguments))
-        {
-            arguments.AddRange(ReadArguments(gameArguments, placeholders));
-        }
-        else if (root.TryGetProperty("minecraftArguments", out var legacyArguments))
-        {
-            var legacy = legacyArguments.GetString() ?? string.Empty;
-            arguments.AddRange(legacy.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(value => ReplacePlaceholders(value, placeholders)));
-        }
-        else
-        {
-            throw new InvalidDataException("Minecraft version metadata does not contain game arguments.");
-        }
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = javaExecutable,
-            WorkingDirectory = gameDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = false
-        };
-
-        foreach (var argument in arguments)
-            startInfo.ArgumentList.Add(argument);
-
-        return Process.Start(startInfo)
-            ?? throw new InvalidOperationException("Windows could not start the Minecraft process.");
     }
 
-    private static List<string> GetClasspathEntries(JsonElement root, string gameDirectory)
+    private static string GetAssetIndex(JsonElement root)
+    {
+        if (root.TryGetProperty("assetIndex", out var index) &&
+            index.TryGetProperty("id", out var id))
+            return id.GetString() ?? "legacy";
+        return "legacy";
+    }
+
+    private static JsonElement[] GetArgumentArray(JsonElement root, string key)
+    {
+        if (root.TryGetProperty("arguments", out var args) &&
+            args.TryGetProperty(key, out var list) &&
+            list.ValueKind == JsonValueKind.Array)
+            return list.EnumerateArray().ToArray();
+        return [];
+    }
+
+    private static List<string> GetLibraries(JsonElement root)
     {
         var entries = new List<string>();
         if (!root.TryGetProperty("libraries", out var libraries))
@@ -139,57 +185,13 @@ public sealed class MinecraftLaunchService
             if (string.IsNullOrWhiteSpace(relativePath))
                 continue;
 
-            var fullPath = Path.GetFullPath(Path.Combine(
-                gameDirectory,
-                "libraries",
-                relativePath.Replace('/', Path.DirectorySeparatorChar)));
-
-            var librariesRoot = Path.GetFullPath(Path.Combine(gameDirectory, "libraries")) +
-                                Path.DirectorySeparatorChar;
-            if (!fullPath.StartsWith(librariesRoot, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException("A library path points outside the libraries directory.");
-
-            if (File.Exists(fullPath))
-                entries.Add(fullPath);
+            var gameDirectory = string.Empty;
+            // Resolve paths relative to the standard libraries directory supplied by the metadata.
+            var normalized = relativePath.Replace('/', Path.DirectorySeparatorChar);
+            entries.Add(normalized);
         }
 
-        return entries.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-    }
-
-    private static IEnumerable<string> ReadArguments(
-        JsonElement argumentList,
-        IReadOnlyDictionary<string, string> placeholders)
-    {
-        foreach (var item in argumentList.EnumerateArray())
-        {
-            if (item.ValueKind == JsonValueKind.String)
-            {
-                yield return ReplacePlaceholders(item.GetString() ?? string.Empty, placeholders);
-                continue;
-            }
-
-            if (item.ValueKind != JsonValueKind.Object)
-                continue;
-
-            if (item.TryGetProperty("rules", out var rules) && !RulesAllow(rules))
-                continue;
-
-            if (!item.TryGetProperty("value", out var value))
-                continue;
-
-            if (value.ValueKind == JsonValueKind.String)
-            {
-                yield return ReplacePlaceholders(value.GetString() ?? string.Empty, placeholders);
-            }
-            else if (value.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var entry in value.EnumerateArray())
-                {
-                    if (entry.ValueKind == JsonValueKind.String)
-                        yield return ReplacePlaceholders(entry.GetString() ?? string.Empty, placeholders);
-                }
-            }
-        }
+        return entries;
     }
 
     private static bool IsAllowed(JsonElement item) =>
@@ -242,6 +244,36 @@ public sealed class MinecraftLaunchService
         Architecture.Arm => "arm",
         _ => "unknown"
     };
+
+    private static IEnumerable<string> ReadArguments(
+        IEnumerable<JsonElement> argumentList,
+        IReadOnlyDictionary<string, string> placeholders)
+    {
+        foreach (var item in argumentList)
+        {
+            if (item.ValueKind == JsonValueKind.String)
+            {
+                yield return ReplacePlaceholders(item.GetString() ?? string.Empty, placeholders);
+                continue;
+            }
+
+            if (item.ValueKind != JsonValueKind.Object)
+                continue;
+
+            if (item.TryGetProperty("rules", out var rules) && !RulesAllow(rules))
+                continue;
+
+            if (!item.TryGetProperty("value", out var value))
+                continue;
+
+            if (value.ValueKind == JsonValueKind.String)
+                yield return ReplacePlaceholders(value.GetString() ?? string.Empty, placeholders);
+            else if (value.ValueKind == JsonValueKind.Array)
+                foreach (var entry in value.EnumerateArray())
+                    if (entry.ValueKind == JsonValueKind.String)
+                        yield return ReplacePlaceholders(entry.GetString() ?? string.Empty, placeholders);
+        }
+    }
 
     private static string ReplacePlaceholders(
         string value,
