@@ -401,7 +401,7 @@ public partial class MainWindow : Window
                         }
 
                         MessageBox.Show(
-                            message + "\\n\\nIf the browser did not open, go to https://microsoft.com/devicelogin and enter the code shown above.",
+                            message + "\n\nIf the browser did not open, go to https://microsoft.com/devicelogin and enter the code shown above.",
                             "Sign in to Microsoft",
                             MessageBoxButton.OK,
                             MessageBoxImage.Information);
