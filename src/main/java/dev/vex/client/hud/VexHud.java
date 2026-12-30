@@ -21,10 +21,10 @@ public final class VexHud {
 
         int x = 8;
         int y = 8;
-        context.drawTextWithShadow(client.textRenderer, "VEX", x, y, 0xFF38BDF8);
+        context.drawTextWithShadow(client.textRenderer, "VEX", x, y, 0xFFB58CFF);
         context.drawTextWithShadow(client.textRenderer,
                 Formatting.GRAY + "FPS " + Formatting.WHITE + client.getCurrentFps(),
-                x, y + 12, 0xFFFFFFFF);
+                x, y + 12, 0xFFF5EEFF);
 
         int ping = client.player.networkHandler == null ? 0
                 : client.player.networkHandler.getPlayerListEntry(client.player.getUuid()) == null ? 0
