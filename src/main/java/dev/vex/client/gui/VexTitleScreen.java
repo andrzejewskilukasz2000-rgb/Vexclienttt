@@ -1,6 +1,5 @@
 package dev.vex.client.gui;
 
-import dev.vex.client.VexClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -19,7 +18,6 @@ import java.util.List;
  */
 public final class VexTitleScreen extends Screen {
     private static final int PURPLE = 0xFF9B6BDF;
-    private static final int LAVENDER = 0xFFD9C5FF;
     private static final int PANEL = 0xE90D0917;
     private final List<MenuButton> vexButtons = new ArrayList<>();
     private long openedAt = System.nanoTime();
