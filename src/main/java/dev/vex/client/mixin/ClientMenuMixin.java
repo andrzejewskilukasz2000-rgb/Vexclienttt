@@ -1,5 +1,6 @@
 package dev.vex.client.mixin;
 
+import dev.vex.client.VexClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -38,7 +39,7 @@ public abstract class ClientMenuMixin {
         long now = System.nanoTime();
         float wave = (float) ((Math.sin(now / 650_000_000.0) + 1.0) * 0.5);
         float enter = Math.min(1.0F, Math.max(0.0F,
-                (now - vex$menuChromeStartedAt) / 520_000_000.0F));
+                (now - vex$menuChromeStartedAt) / (820_000_000.0F - (VexClient.getAnimationSpeed() - 1) * 175_000_000.0F)));
         float eased = 1.0F - (float)Math.pow(1.0F - enter, 3.0);
         int accent = 0xFF000000 | (0x8B + (int)(wave * 45) << 16)
                 | (0x5C + (int)(wave * 35) << 8) | 0xF6;
