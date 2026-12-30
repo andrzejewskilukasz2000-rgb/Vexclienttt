@@ -1,6 +1,7 @@
 package dev.vex.client.hud;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import dev.vex.client.VexClient;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Formatting;
@@ -14,7 +15,7 @@ public final class VexHud {
 
     private static void render(DrawContext context, net.minecraft.client.render.RenderTickCounter tickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.options.hudHidden) {
+        if (client.player == null || client.options.hudHidden || !VexClient.isHudEnabled()) {
             return;
         }
 
