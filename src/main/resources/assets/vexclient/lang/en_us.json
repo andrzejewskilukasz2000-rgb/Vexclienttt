@@ -1,5 +1,6 @@
 {
   "key.vexclient.click_gui": "Open Vex ClickGUI",
   "key.vexclient.zoom": "Vex Zoom",
+  "key.vexclient.toggle_hud": "Toggle Vex HUD",
   "key.categories.vexclient.main": "Vex Client"
 }
