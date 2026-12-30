@@ -32,6 +32,8 @@ public final class VexClient implements ClientModInitializer {
     private static boolean coordinatesEnabled = true;
     private static boolean armorHudEnabled = true;
     private static boolean potionHudEnabled = true;
+    private static boolean zoomEnabled = true;
+    private static int zoomFov = 25;
 
     private static Path settingsPath() {
         return FabricLoader.getInstance().getConfigDir().resolve("vexclient.properties");
@@ -50,6 +52,8 @@ public final class VexClient implements ClientModInitializer {
             coordinatesEnabled = Boolean.parseBoolean(settings.getProperty("hud.coordinates", "true"));
             armorHudEnabled = Boolean.parseBoolean(settings.getProperty("hud.armor", "true"));
             potionHudEnabled = Boolean.parseBoolean(settings.getProperty("hud.potions", "true"));
+            zoomEnabled = Boolean.parseBoolean(settings.getProperty("zoom.enabled", "true"));
+            zoomFov = Math.max(10, Math.min(60, Integer.parseInt(settings.getProperty("zoom.fov", "25"))));
         } catch (IOException exception) {
             System.err.println("[Vex Client] Could not load settings: " + exception.getMessage());
         }
@@ -63,6 +67,8 @@ public final class VexClient implements ClientModInitializer {
         settings.setProperty("hud.coordinates", Boolean.toString(coordinatesEnabled));
         settings.setProperty("hud.armor", Boolean.toString(armorHudEnabled));
         settings.setProperty("hud.potions", Boolean.toString(potionHudEnabled));
+        settings.setProperty("zoom.enabled", Boolean.toString(zoomEnabled));
+        settings.setProperty("zoom.fov", Integer.toString(zoomFov));
 
         Path path = settingsPath();
         try {
@@ -111,6 +117,19 @@ public final class VexClient implements ClientModInitializer {
         saveSettings();
     }
 
+    public static boolean isZoomEnabled() { return zoomEnabled; }
+    public static void setZoomEnabled(boolean enabled) {
+        zoomEnabled = enabled;
+        if (!enabled) zooming = false;
+        saveSettings();
+    }
+
+    public static int getZoomFov() { return zoomFov; }
+    public static void setZoomFov(int fov) {
+        zoomFov = Math.max(10, Math.min(60, fov));
+        saveSettings();
+    }
+
     @Override
     public void onInitializeClient() {
         loadSettings();
@@ -144,7 +163,7 @@ public final class VexClient implements ClientModInitializer {
                 setHudEnabled(!isHudEnabled());
             }
 
-            boolean pressed = zoomKey.isPressed();
+            boolean pressed = zoomEnabled && zoomKey.isPressed();
             if (pressed && !zooming) {
                 originalFov = client.options.getFov().getValue();
                 zooming = true;
@@ -152,7 +171,7 @@ public final class VexClient implements ClientModInitializer {
                 zooming = false;
             }
 
-            targetFov = zooming ? 25.0 : originalFov;
+            targetFov = zooming ? zoomFov : originalFov;
             int current = client.options.getFov().getValue();
             int next = (int) Math.round(current + (targetFov - current) * 0.35);
             if (Math.abs(targetFov - current) <= 1) {
