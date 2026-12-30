@@ -508,7 +508,10 @@ public partial class MainWindow : Window
         }
 
         var hash = MD5.HashData(Encoding.UTF8.GetBytes("OfflinePlayer:" + playerName));
-        var offlineUuid = new Guid(hash).ToString("N");
+        hash[6] = (byte)((hash[6] & 0x0F) | 0x30);
+        hash[8] = (byte)((hash[8] & 0x3F) | 0x80);
+        var uuidHex = Convert.ToHexString(hash).ToLowerInvariant();
+        var offlineUuid = string.Concat(uuidHex[..8], "-", uuidHex[8..12], "-", uuidHex[12..16], "-", uuidHex[16..20], "-", uuidHex[20..]);
         _signedInAccount = new MinecraftAccount(playerName, offlineUuid, "0", "0", null, "legacy");
         AccountNameText.Text = playerName + "  •  OFFLINE";
         AccountStatusText.Text = "Offline test profile active. Singleplayer/local testing only; online authentication is not provided.";
