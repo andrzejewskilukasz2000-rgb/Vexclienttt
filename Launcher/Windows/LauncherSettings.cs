@@ -1,0 +1,40 @@
+using System.Text.Json;
+
+namespace VexClient.Launcher;
+
+public sealed class LauncherSettings
+{
+    public string GameDirectory { get; set; } = string.Empty;
+
+    private static string SettingsPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "VexClient",
+        "launcher-settings.json");
+
+    public static LauncherSettings Load()
+    {
+        try
+        {
+            if (!File.Exists(SettingsPath))
+                return new LauncherSettings();
+
+            return JsonSerializer.Deserialize<LauncherSettings>(
+                File.ReadAllText(SettingsPath)) ?? new LauncherSettings();
+        }
+        catch
+        {
+            return new LauncherSettings();
+        }
+    }
+
+    public void Save()
+    {
+        var directory = Path.GetDirectoryName(SettingsPath)!;
+        Directory.CreateDirectory(directory);
+        var json = JsonSerializer.Serialize(this, new JsonSerializerOptions
+        {
+            WriteIndented = true
+        });
+        File.WriteAllText(SettingsPath, json);
+    }
+}
