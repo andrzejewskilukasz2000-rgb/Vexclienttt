@@ -51,6 +51,56 @@ public sealed class ModrinthService
         return projects;
     }
 
+
+    public async Task<IReadOnlyList<string>> InstallVexPerformancePackAsync(
+        string gameDirectory, string gameVersion, bool includeMotionBlur = false,
+        CancellationToken cancellationToken = default)
+    {
+        if (gameVersion != "1.21.11")
+            throw new InvalidOperationException("The Vex performance pack is available only for Minecraft 1.21.11.");
+
+        // Sodium replaces the chunk renderer; the other projects optimize game logic,
+        // memory use, GUI rendering and visibility. Motion blur stays optional.
+        var slugs = new List<string>
+        {
+            "fabric-api",
+            "sodium",
+            "lithium",
+            "ferrite-core",
+            "immediatelyfast",
+            "entityculling"
+        };
+        if (includeMotionBlur)
+            slugs.Add("natural-motion-blur");
+
+        var installed = new List<string>();
+        foreach (var slug in slugs)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                $"https://api.modrinth.com/v2/project/{Uri.EscapeDataString(slug)}");
+            request.Headers.UserAgent.ParseAdd("VexClient/1.0.0 (https://github.com/andrzejewskilukasz2000-rgb/Vexclienttt)");
+            using var response = await _http.SendAsync(request, cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+            var project = document.RootElement;
+            var model = new ModrinthProject(
+                project.GetProperty("id").GetString() ?? throw new InvalidDataException($"Modrinth did not return an ID for {slug}."),
+                slug,
+                project.TryGetProperty("title", out var title) ? title.GetString() ?? slug : slug,
+                project.TryGetProperty("description", out var description) ? description.GetString() ?? string.Empty : string.Empty,
+                project.TryGetProperty("icon_url", out var icon) ? icon.GetString() ?? string.Empty : string.Empty,
+                project.TryGetProperty("downloads", out var downloads) ? downloads.GetInt64() : 0);
+
+            var path = await InstallLatestFabricModAsync(model, gameDirectory, gameVersion, cancellationToken);
+            installed.Add(Path.GetFileName(path));
+        }
+
+        return installed;
+    }
+
     public async Task<string> InstallLatestFabricModAsync(
         ModrinthProject project, string gameDirectory, string gameVersion,
         CancellationToken cancellationToken = default)
