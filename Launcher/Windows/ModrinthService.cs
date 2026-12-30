@@ -103,6 +103,52 @@ public sealed class ModrinthService
         return installed;
     }
 
+
+    public async Task<string> InstallVexClientModAsync(
+        string gameDirectory, string gameVersion, CancellationToken cancellationToken = default)
+    {
+        if (gameVersion != "1.21.11")
+            throw new InvalidOperationException("The VEX Client visual mod is available only for Minecraft 1.21.11.");
+
+        const string downloadUrl = "https://github.com/andrzejewskilukasz2000-rgb/Vexclienttt/releases/download/vex-mod-latest/vex-client-1.1.0.jar";
+        using var request = new HttpRequestMessage(HttpMethod.Get, downloadUrl);
+        request.Headers.UserAgent.ParseAdd("VexClient/1.0.0 (https://github.com/andrzejewskilukasz2000-rgb/Vexclienttt)");
+        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            throw new InvalidOperationException("The VEX visual mod has not been published yet. Run the 'Build Vex Minecraft Mod' workflow in GitHub Actions first.");
+        response.EnsureSuccessStatusCode();
+
+        var modsDirectory = Path.Combine(gameDirectory, "mods");
+        Directory.CreateDirectory(modsDirectory);
+        var destination = Path.Combine(modsDirectory, "vex-client-1.1.0.jar");
+        var temporary = destination + ".download";
+        try
+        {
+            await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
+            await using (var output = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true))
+                await input.CopyToAsync(output, cancellationToken);
+
+            var info = new FileInfo(temporary);
+            if (info.Length < 4)
+                throw new InvalidDataException("The downloaded VEX mod file is empty or incomplete.");
+
+            await using (var check = File.OpenRead(temporary))
+            {
+                var signature = new byte[2];
+                if (await check.ReadAsync(signature, cancellationToken) != 2 || signature[0] != 0x50 || signature[1] != 0x4B)
+                    throw new InvalidDataException("The downloaded VEX mod is not a valid JAR archive.");
+            }
+
+            File.Move(temporary, destination, true);
+            return destination;
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+        }
+    }
+
     public async Task<string> InstallLatestFabricModAsync(
         ModrinthProject project, string gameDirectory, string gameVersion,
         CancellationToken cancellationToken = default)
