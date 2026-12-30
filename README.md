@@ -1,25 +1,30 @@
 # Vex Client
 
-Vex Client is a custom Windows launcher for Minecraft Java Edition.
+Vex Client is a custom Windows launcher and optional Fabric client mod for Minecraft Java Edition.
 
-## Project
+## Windows launcher
 
-- Windows desktop launcher built with .NET 8 and WPF
+- .NET 8 / WPF desktop application
 - Self-contained Windows x64 executable
-- Custom purple Vex interface
-- Minecraft version selection
+- Custom purple interface
+- Minecraft version selection and launch flow
 - Microsoft account sign-in
-- Launch and optimization settings
-- Modrinth mod discovery and installation support
+- Settings and optimization
+- Modrinth mod discovery and installation
 
-## Build
+Build: [Windows launcher workflow](.github/workflows/build-launcher.yml)
 
-The Windows launcher is built by GitHub Actions:
+## Vex Fabric mod
 
-[Build Vex Client for Windows](.github/workflows/build-launcher.yml)
+The separate Vex Fabric mod adds the in-game Vex features for Minecraft 1.21.11:
 
-Download the latest successful `VexClient-Windows-x64` artifact from the Actions run.
+- Purple Vex branding on the Minecraft title screen
+- Vex ClickGUI with HUD, FPS, ping and coordinates toggles
+- Configurable HUD module settings saved to the local config
+- Zoom keybinding
 
-## Scope
+Requirements: Java 21, Minecraft 1.21.11 and Fabric Loader.
 
-This repository is focused on the Windows launcher. The separate Fabric mod project has been removed.
+Build: [Vex mod workflow](.github/workflows/build-vex-mod.yml)
+
+The mod JAR and Windows launcher EXE are separate outputs. The launcher can install the Vex Fabric profile, while the mod supplies the in-game Vex features.
