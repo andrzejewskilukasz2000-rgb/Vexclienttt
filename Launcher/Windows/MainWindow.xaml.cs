@@ -18,6 +18,8 @@ public partial class MainWindow : Window
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
     private readonly LauncherSettings _settings = LauncherSettings.Load();
     private readonly MicrosoftAuthService _authService = new();
+    private readonly ModrinthService _modrinthService = new(Http);
+    private IReadOnlyList<ModrinthProject> _modrinthResults = Array.Empty<ModrinthProject>();
     private MinecraftAccount? _signedInAccount;
     private bool _loadingVersions;
     private bool _installing;
@@ -38,7 +40,15 @@ public partial class MainWindow : Window
                 ".minecraft");
 
         RefreshGameDirectory();
-        Loaded += async (_, _) => await LoadGameVersionsAsync();
+        SelectComboItemByTag(RamComboBox, _settings.RamMb.ToString(), "4096");
+        SelectComboItemByTag(OptimizationProfileComboBox, _settings.OptimizationProfile, "Balanced");
+        StartupFullscreenCheckBox.IsChecked = _settings.StartLauncherFullscreen;
+        Loaded += async (_, _) =>
+        {
+            await LoadGameVersionsAsync();
+            if (_settings.StartLauncherFullscreen)
+                ToggleFullscreen();
+        };
     }
 
 
@@ -116,6 +126,10 @@ public partial class MainWindow : Window
                 ? "Mojang did not return any release versions."
                 : $"Loaded {releases.Count} official release versions.";
             UpdateModpackStatus(selected);
+            if (ModsStatusText is not null)
+                ModsStatusText.Text = selected == VexModpackVersion
+                    ? "Search Modrinth to browse Fabric mods for the Vex profile."
+                    : "Switch to Minecraft 1.21.11 to use the Vex Modrinth catalog.";
         }
         catch (Exception ex)
         {
@@ -519,7 +533,9 @@ public partial class MainWindow : Window
                 version,
                 profileDirectory,
                 _signedInAccount,
-                fabricProfileId);
+                fabricProfileId,
+                maxMemoryMb: _settings.RamMb,
+                optimizationProfile: _settings.OptimizationProfile);
 
             InstallStatusText.Text = $"Minecraft {version} started successfully.";
             process.EnableRaisingEvents = true;
@@ -543,6 +559,168 @@ public partial class MainWindow : Window
             PlayButton.IsEnabled = true;
             PlayButton.Content = "LAUNCH MINECRAFT  →";
         }
+    }
+
+
+    private void NavigateHome_Click(object sender, RoutedEventArgs e) => ShowPage(HomeView, HomeNavButton);
+    private void NavigateMods_Click(object sender, RoutedEventArgs e) => ShowPage(ModsView, ModsNavButton);
+    private void NavigateSettings_Click(object sender, RoutedEventArgs e) => ShowPage(SettingsView, SettingsNavButton);
+    private void NavigateOptimization_Click(object sender, RoutedEventArgs e) => ShowPage(OptimizationView, OptimizationNavButton);
+
+    private void ShowPage(UIElement page, Button activeButton)
+    {
+        HomeView.Visibility = Visibility.Collapsed;
+        ModsView.Visibility = Visibility.Collapsed;
+        SettingsView.Visibility = Visibility.Collapsed;
+        OptimizationView.Visibility = Visibility.Collapsed;
+        HomeNavButton.Background = Brushes.Transparent;
+        ModsNavButton.Background = Brushes.Transparent;
+        SettingsNavButton.Background = Brushes.Transparent;
+        OptimizationNavButton.Background = Brushes.Transparent;
+        HomeNavButton.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#8996A9"));
+        ModsNavButton.Foreground = HomeNavButton.Foreground;
+        SettingsNavButton.Foreground = HomeNavButton.Foreground;
+        OptimizationNavButton.Foreground = HomeNavButton.Foreground;
+        page.Visibility = Visibility.Visible;
+        activeButton.Background = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#173044"));
+        activeButton.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#EAF8FF"));
+        if (page == ModsView && VersionComboBox.SelectedItem as string != VexModpackVersion)
+            ModsStatusText.Text = "Select Minecraft 1.21.11 on the Home page to browse Vex-compatible Fabric mods.";
+    }
+
+    private static void SelectComboItemByTag(ComboBox comboBox, string desiredTag, string fallbackTag)
+    {
+        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (item.Tag?.ToString() == desiredTag)
+            {
+                comboBox.SelectedItem = item;
+                return;
+            }
+        }
+
+        foreach (var item in comboBox.Items.OfType<ComboBoxItem>())
+        {
+            if (item.Tag?.ToString() == fallbackTag)
+            {
+                comboBox.SelectedItem = item;
+                return;
+            }
+        }
+    }
+
+    private void SaveSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (RamComboBox.SelectedItem is ComboBoxItem ramItem &&
+            int.TryParse(ramItem.Tag?.ToString(), out var ramMb))
+            _settings.RamMb = ramMb;
+
+        if (OptimizationProfileComboBox.SelectedItem is ComboBoxItem optimizationItem &&
+            optimizationItem.Tag is string optimization)
+            _settings.OptimizationProfile = optimization;
+
+        _settings.StartLauncherFullscreen = StartupFullscreenCheckBox.IsChecked == true;
+        _settings.Save();
+        SettingsStatusText.Text = "Settings saved. Memory and optimization apply on the next launch.";
+        OptimizationStatusText.Text = $"Saved {_settings.OptimizationProfile} profile with {_settings.RamMb / 1024.0:0.#} GB maximum RAM.";
+    }
+
+    private async void SearchMods_Click(object sender, RoutedEventArgs e) => await SearchModsAsync();
+
+    private async void ModSearchBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+
+        e.Handled = true;
+        await SearchModsAsync();
+    }
+
+    private async Task SearchModsAsync()
+    {
+        if (VersionComboBox.SelectedItem as string != VexModpackVersion)
+        {
+            ModsStatusText.Text = "The Modrinth catalog is limited to the Vex Minecraft 1.21.11 profile.";
+            ModResultsList.ItemsSource = null;
+            InstallModButton.IsEnabled = false;
+            return;
+        }
+
+        var query = ModSearchBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            ModsStatusText.Text = "Enter a mod name to search Modrinth.";
+            return;
+        }
+
+        SearchModsButtonState(true);
+        ModsStatusText.Text = "Searching Modrinth for Fabric mods...";
+        try
+        {
+            _modrinthResults = await _modrinthService.SearchFabricModsAsync(query, VexModpackVersion);
+            ModResultsList.ItemsSource = _modrinthResults;
+            InstallModButton.IsEnabled = false;
+            ModsStatusText.Text = _modrinthResults.Count == 0
+                ? "No compatible mods found. Try another search."
+                : $"Found {_modrinthResults.Count} compatible results. Select a mod to install.";
+        }
+        catch (Exception ex)
+        {
+            ModsStatusText.Text = $"Modrinth search failed: {ex.Message}";
+        }
+        finally
+        {
+            SearchModsButtonState(false);
+        }
+    }
+
+    private void SearchModsButtonState(bool busy)
+    {
+        ModSearchButton.IsEnabled = !busy;
+        ModSearchButton.Content = busy ? "SEARCHING..." : "SEARCH MODRINTH";
+    }
+
+    private async void InstallModButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ModResultsList.SelectedItem is not ModrinthProject selected)
+        {
+            ModsStatusText.Text = "Select a mod first.";
+            return;
+        }
+
+        if (_settings.FabricInstalledFor != VexModpackVersion ||
+            FindFabricProfileId(GetSelectedProfileDirectory(), VexModpackVersion) is null)
+        {
+            ModsStatusText.Text = "Install the Vex Minecraft 1.21.11 + Fabric profile from Home before adding mods.";
+            return;
+        }
+
+        InstallModButton.IsEnabled = false;
+        InstallModButton.Content = "INSTALLING...";
+        ModsStatusText.Text = $"Downloading {selected.Title} from Modrinth...";
+        try
+        {
+            var path = await _modrinthService.InstallLatestFabricModAsync(
+                selected, GetSelectedProfileDirectory(), VexModpackVersion);
+            ModsStatusText.Text = $"{selected.Title} installed: {Path.GetFileName(path)}. Restart Minecraft if it is running.";
+        }
+        catch (Exception ex)
+        {
+            ModsStatusText.Text = $"Could not install {selected.Title}: {ex.Message}";
+        }
+        finally
+        {
+            InstallModButton.Content = "INSTALL SELECTED MOD";
+            InstallModButton.IsEnabled = ModResultsList.SelectedItem is ModrinthProject;
+        }
+    }
+
+    private void ModResultsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        InstallModButton.IsEnabled = ModResultsList.SelectedItem is ModrinthProject;
     }
 
     private static string? FindFabricProfileId(string profileDirectory, string baseVersion)
