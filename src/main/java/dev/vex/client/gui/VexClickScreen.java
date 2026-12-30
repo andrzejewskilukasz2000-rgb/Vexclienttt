@@ -15,6 +15,7 @@ public final class VexClickScreen extends Screen {
     private int panelTop;
     private int panelWidth;
     private boolean compact;
+    private long openedAt;
 
     private final Screen parent;
 
@@ -34,6 +35,7 @@ public final class VexClickScreen extends Screen {
 
     @Override
     protected void init() {
+        openedAt = System.nanoTime();
         clearChildren();
         panelWidth = Math.min(PANEL_WIDTH, Math.max(280, width - 24));
         compact = panelWidth < 350;
@@ -115,9 +117,22 @@ public final class VexClickScreen extends Screen {
         int panelHeight = PANEL_HEIGHT;
         int bottom = Math.min(height - 6, panelTop + panelHeight);
         context.fill(0, 0, width, height, 0x9906000D);
+
+        long elapsed = Math.max(0L, System.nanoTime() - openedAt);
+        float duration = 520_000_000.0F - (VexClient.getAnimationSpeed() - 1) * 105_000_000.0F;
+        float progress = Math.min(1.0F, elapsed / duration);
+        float eased = 1.0F - (float) Math.pow(1.0F - progress, 3.0F);
+        double slideOffset = (1.0F - eased) * 16.0F;
+
+        context.getMatrices().push();
+        context.getMatrices().translate(0.0, slideOffset, 0.0);
+
+        // Soft purple frame with a moving highlight during the entrance.
         context.fill(panelLeft - 1, panelTop - 1, panelLeft + panelWidth + 1, bottom + 1, 0xFF5C3A86);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, bottom, 0xF0120C20);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 3, 0xFFB58CFF);
+        int glowWidth = Math.max(0, Math.min(panelWidth, Math.round(panelWidth * eased)));
+        context.fill(panelLeft, panelTop + 3, panelLeft + glowWidth, panelTop + 5, 0xAA8B5CF6);
 
         context.drawTextWithShadow(textRenderer, "VEX CLIENT", panelLeft + 20,
                 panelTop + 19, 0xFFF7F1FF);
@@ -130,11 +145,11 @@ public final class VexClickScreen extends Screen {
                 panelTop + 72, 0xFFF4EDFF);
         context.drawTextWithShadow(textRenderer, "MOD MENU  •  HUD EDITOR  •  ZOOM  •  PERFORMANCE",
                 panelLeft + 20, panelTop + 88, 0xFFAA9BBF);
-
         context.drawTextWithShadow(textRenderer, "VEX  /  SETTINGS SAVED AUTOMATICALLY",
                 panelLeft + 20, panelTop + 378, 0xFFAA9BBF);
 
         super.render(context, mouseX, mouseY, delta);
+        context.getMatrices().pop();
     }
 
     @Override
