@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Vex Client" Height="760" Width="1180"
         MinHeight="700" MinWidth="1000"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="CenterScreen" Icon="vex-client.ico"
         Background="#0B0E14" Foreground="#F4F7FB"
         FontFamily="Segoe UI" ResizeMode="CanResize">
     <Window.Resources>
@@ -134,7 +134,7 @@
                                        Foreground="#B4C0D0" FontSize="13" Margin="0,9,0,22"/>
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="PlayButton" Content="LAUNCH MINECRAFT  →" Style="{StaticResource PrimaryButton}" Click="PlayButton_Click"/>
-                                <TextBlock Text="  Secure Microsoft sign-in planned" Foreground="#8B9AAF" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                <TextBlock Text="  Microsoft account required" Foreground="#8B9AAF" FontSize="11" VerticalAlignment="Center" Margin="10,0,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </Grid>
@@ -153,6 +153,11 @@
                                       Background="#202A39" Foreground="#F4F7FB"
                                       BorderBrush="#344256" SelectionChanged="VersionComboBox_SelectionChanged"
                                       IsEnabled="False">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Foreground="#F4F7FB" Padding="2"/>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
                                 <ComboBox.Resources>
                                     <Style TargetType="{x:Type ComboBoxItem}">
                                         <Setter Property="Foreground" Value="#F4F7FB"/>
@@ -172,6 +177,9 @@
                                     </Style>
                                 </ComboBox.Resources>
                             </ComboBox>
+                            <TextBlock x:Name="SelectedVersionText" Text="CURRENT VERSION: loading..."
+                                       Foreground="#7DD3FC" FontSize="11" FontWeight="Bold"
+                                       Margin="0,7,0,0"/>
                             <Border x:Name="OfficialVexBadge" Background="#12364A" BorderBrush="#38BDF8"
                                     BorderThickness="1" CornerRadius="8" Padding="9,7"
                                     Margin="0,9,0,0" Visibility="Collapsed">
@@ -224,12 +232,15 @@
                             <TextBlock x:Name="AccountStatusText" Text="Sign in to verify your Minecraft Java account."
                                        Foreground="#64748B" FontSize="11" TextWrapping="Wrap" Margin="0,13,0,0"/>
                             <Button x:Name="SignInButton"
-                                    Click="SignInButton_Click" Margin="0,14,0,0" Padding="8,11"
-                                    MinHeight="44" HorizontalContentAlignment="Center"
-                                    Background="#263447" Foreground="White" BorderThickness="0"
-                                    FontSize="11" FontWeight="Bold" Cursor="Hand">
+                                    Click="SignInButton_Click" Margin="0,14,0,0" Padding="12,12"
+                                    MinHeight="54" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                    Background="#263447" Foreground="#FFFFFF" BorderThickness="1"
+                                    BorderBrush="#38BDF8" FontSize="12" FontWeight="Bold"
+                                    Cursor="Hand" ToolTip="Sign in with your Microsoft account">
                                 <TextBlock Text="SIGN IN WITH MICROSOFT" TextWrapping="Wrap"
-                                           TextAlignment="Center" HorizontalAlignment="Center"/>
+                                           TextAlignment="Center" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" Foreground="#FFFFFF"/>
                             </Button>
                         </StackPanel>
                     </Border>
