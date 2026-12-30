@@ -8,7 +8,7 @@ public sealed class LauncherSettings
     public string GameDirectory { get; set; } = string.Empty;
     public string SelectedVersion { get; set; } = "1.21.11";
     public string FabricInstalledFor { get; set; } = string.Empty;
-    public int RamMb { get; set; } = 4096;
+    public int RamMb { get; set; } = 0;
     public string OptimizationProfile { get; set; } = "Balanced";
     public bool StartLauncherFullscreen { get; set; }
 
