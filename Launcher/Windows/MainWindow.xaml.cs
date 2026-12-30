@@ -349,9 +349,11 @@ public partial class MainWindow : Window
             InstallStatusText.Text = "Installing Vex rendering engine and performance mods...";
             var performanceMods = await _modrinthService.InstallVexPerformancePackAsync(
                 profileDirectory, VexModpackVersion);
+            InstallStatusText.Text = "Installing the VEX visual client mod...";
+            var vexModPath = await _modrinthService.InstallVexClientModAsync(profileDirectory, VexModpackVersion);
             _settings.FabricInstalledFor = VexModpackVersion;
             _settings.Save();
-            InstallStatusText.Text = $"Vex performance pack ready: {performanceMods.Count} mods installed.";
+            InstallStatusText.Text = $"VEX Fabric ready: {performanceMods.Count} performance mods + {Path.GetFileName(vexModPath)} installed.";
         }
         finally
         {
