@@ -5,6 +5,7 @@ namespace VexClient.Launcher;
 public sealed class LauncherSettings
 {
     public string GameDirectory { get; set; } = string.Empty;
+    public string SelectedVersion { get; set; } = "1.21.11";
 
     private static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
