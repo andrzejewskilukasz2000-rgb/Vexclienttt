@@ -17,6 +17,11 @@ public final class VexClient implements ClientModInitializer {
     private static double targetFov = 70.0;
     private static double originalFov = 70.0;
     private static boolean zooming;
+    private static boolean hudEnabled = true;
+
+    public static boolean isHudEnabled() { return hudEnabled; }
+
+    public static void setHudEnabled(boolean enabled) { hudEnabled = enabled; }
 
     @Override
     public void onInitializeClient() {
