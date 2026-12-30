@@ -33,15 +33,44 @@ public final class VexZoomScreen extends Screen {
         panelTop = (height - panelHeight) / 2;
         int left = panelLeft + 20;
         int innerWidth = panelWidth - 40;
-        int y = panelTop + 116;
+        int y = panelTop + 105;
+        int gap = 8;
+        int halfWidth = (innerWidth - gap) / 2;
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("ZOOM FOV: " + VexClient.getZoomFov()), button -> {
-            VexClient.setZoomFov(VexClient.getZoomFov() <= 15 ? 45 : VexClient.getZoomFov() - 10);
-            button.setMessage(Text.literal("ZOOM FOV: " + VexClient.getZoomFov()));
-        }).dimensions(left, y, innerWidth, 30).build());
+        addDrawableChild(ButtonWidget.builder(zoomEnabledLabel(), button -> {
+            VexClient.setZoomEnabled(!VexClient.isZoomEnabled());
+            button.setMessage(zoomEnabledLabel());
+        }).dimensions(left, y, innerWidth, 27).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("FOV  −"), button -> {
+            VexClient.setZoomFov(VexClient.getZoomFov() - 5);
+            refreshFovButtons();
+        }).dimensions(left, y + 34, halfWidth, 27).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("FOV  +"), button -> {
+            VexClient.setZoomFov(VexClient.getZoomFov() + 5);
+            refreshFovButtons();
+        }).dimensions(left + halfWidth + gap, y + 34, halfWidth, 27).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("RESET FOV  •  25"), button -> {
+            VexClient.setZoomFov(25);
+            refreshFovButtons();
+        }).dimensions(left, y + 68, innerWidth, 25).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("BACK TO MOD MENU"), button -> close())
-                .dimensions(left, panelTop + panelHeight - 38, innerWidth, 24).build());
+                .dimensions(left, panelTop + panelHeight - 34, innerWidth, 22).build());
+    }
+
+    private static Text zoomEnabledLabel() {
+        return Text.literal("ZOOM MODULE   " + (VexClient.isZoomEnabled() ? "● ON" : "○ OFF"));
+    }
+
+    private void refreshFovButtons() {
+        if (children().size() >= 4) {
+            // The first three controls are the toggle and FOV decrement/increment.
+            // The reset control is rebuilt to display the current value in its label.
+            clearAndInit();
+        }
     }
 
     @Override
@@ -56,8 +85,10 @@ public final class VexZoomScreen extends Screen {
                 panelTop + 18, 0xFFF7F1FF);
         context.drawTextWithShadow(textRenderer, "ZOOM SETTINGS", panelLeft + 20,
                 panelTop + 38, 0xFFB58CFF);
-        context.drawTextWithShadow(textRenderer, "Hold C to zoom. Cycle the FOV value below.",
+        context.drawTextWithShadow(textRenderer, "Hold C to zoom. Adjust the field of view below.",
                 panelLeft + 20, panelTop + 78, 0xFFAA9BBF);
+        context.drawTextWithShadow(textRenderer, "CURRENT FOV  /  " + VexClient.getZoomFov(),
+                panelLeft + 20, panelTop + 94, 0xFFD8C8F0);
         super.render(context, mouseX, mouseY, delta);
     }
 
