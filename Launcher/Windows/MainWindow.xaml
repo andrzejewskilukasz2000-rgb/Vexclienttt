@@ -112,9 +112,8 @@
             <DockPanel Margin="17">
                 <StackPanel DockPanel.Dock="Top">
                     <StackPanel Orientation="Horizontal" Margin="4,8,0,38">
-                        <Border Width="39" Height="39" CornerRadius="12" Background="#302044">
-                            <TextBlock Text="V" Foreground="#A78BFA" FontSize="26" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="39" Height="39" CornerRadius="12" Background="#21152F" BorderBrush="#5B347C" BorderThickness="1" Padding="4">
+                            <Image Source="{StaticResource VexLogoMark}" Stretch="Uniform"/>
                         </Border>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="VEX CLIENT" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC"/>
@@ -205,8 +204,8 @@
                                     <Border x:Name="OfficialVexBadge" Background="#261A38" BorderBrush="#7953B8" BorderThickness="1"
                                             CornerRadius="8" Padding="9,7" Margin="0,9,0,0" Visibility="Collapsed">
                                         <StackPanel Orientation="Horizontal">
-                                            <Border Width="22" Height="22" CornerRadius="6" Background="#A78BFA">
-                                                <TextBlock Text="V" Foreground="#170F24" FontSize="15" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Border Width="22" Height="22" CornerRadius="6" Background="#21152F" BorderBrush="#5B347C" BorderThickness="1" Padding="2">
+                                                <Image Source="{StaticResource VexLogoMark}" Stretch="Uniform"/>
                                             </Border>
                                             <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
                                                 <TextBlock Text="VEX OFFICIAL PROFILE" Foreground="#C4B5FD" FontSize="9" FontWeight="Bold"/>
