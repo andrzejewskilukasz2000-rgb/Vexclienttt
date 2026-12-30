@@ -35,6 +35,12 @@ public final class VexClient implements ClientModInitializer {
     private static boolean zoomEnabled = true;
     private static int zoomFov = 25;
     private static int animationSpeed = 2;
+    private static int hudX = 9;
+    private static int hudY = 5;
+    private static int hudAccent = 0;
+    private static final int[] HUD_ACCENTS = {
+            0xFFB58CFF, 0xFF62D6FF, 0xFFFF8FCB, 0xFF9BE7A5
+    };
 
     private static Path settingsPath() {
         return FabricLoader.getInstance().getConfigDir().resolve("vexclient.properties");
@@ -56,6 +62,9 @@ public final class VexClient implements ClientModInitializer {
             zoomEnabled = Boolean.parseBoolean(settings.getProperty("zoom.enabled", "true"));
             zoomFov = Math.max(10, Math.min(60, Integer.parseInt(settings.getProperty("zoom.fov", "25"))));
             animationSpeed = Math.max(1, Math.min(4, Integer.parseInt(settings.getProperty("ui.animation_speed", "2"))));
+            hudX = Math.max(0, Integer.parseInt(settings.getProperty("hud.x", "9")));
+            hudY = Math.max(0, Integer.parseInt(settings.getProperty("hud.y", "5")));
+            hudAccent = Math.floorMod(Integer.parseInt(settings.getProperty("hud.accent", "0")), HUD_ACCENTS.length);
         } catch (IOException exception) {
             System.err.println("[Vex Client] Could not load settings: " + exception.getMessage());
         }
@@ -72,6 +81,9 @@ public final class VexClient implements ClientModInitializer {
         settings.setProperty("zoom.enabled", Boolean.toString(zoomEnabled));
         settings.setProperty("zoom.fov", Integer.toString(zoomFov));
         settings.setProperty("ui.animation_speed", Integer.toString(animationSpeed));
+        settings.setProperty("hud.x", Integer.toString(hudX));
+        settings.setProperty("hud.y", Integer.toString(hudY));
+        settings.setProperty("hud.accent", Integer.toString(hudAccent));
 
         Path path = settingsPath();
         try {
@@ -82,6 +94,28 @@ public final class VexClient implements ClientModInitializer {
         } catch (IOException exception) {
             System.err.println("[Vex Client] Could not save settings: " + exception.getMessage());
         }
+    }
+
+    public static int getHudX() { return hudX; }
+    public static int getHudY() { return hudY; }
+    public static int getHudAccent() { return HUD_ACCENTS[hudAccent]; }
+    public static int getHudAccentIndex() { return hudAccent; }
+
+    public static void moveHud(int deltaX, int deltaY) {
+        hudX = Math.max(0, Math.min(10000, hudX + deltaX));
+        hudY = Math.max(0, Math.min(10000, hudY + deltaY));
+        saveSettings();
+    }
+
+    public static void resetHudPosition() {
+        hudX = 9;
+        hudY = 5;
+        saveSettings();
+    }
+
+    public static void cycleHudAccent() {
+        hudAccent = (hudAccent + 1) % HUD_ACCENTS.length;
+        saveSettings();
     }
 
     public static boolean isHudEnabled() { return hudEnabled; }
