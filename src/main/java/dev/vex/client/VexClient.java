@@ -5,11 +5,18 @@ import dev.vex.client.hud.VexHud;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 
 public final class VexClient implements ClientModInitializer {
     public static final String MOD_ID = "vexclient";
@@ -23,18 +30,72 @@ public final class VexClient implements ClientModInitializer {
     private static boolean pingEnabled = true;
     private static boolean coordinatesEnabled = true;
 
-    public static boolean isHudEnabled() { return hudEnabled; }
+    private static Path settingsPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve("vexclient.properties");
+    }
 
-    public static void setHudEnabled(boolean enabled) { hudEnabled = enabled; }
+    private static void loadSettings() {
+        Path path = settingsPath();
+        if (!Files.isRegularFile(path)) return;
+
+        Properties settings = new Properties();
+        try (InputStream input = Files.newInputStream(path)) {
+            settings.load(input);
+            hudEnabled = Boolean.parseBoolean(settings.getProperty("hud.enabled", "true"));
+            fpsEnabled = Boolean.parseBoolean(settings.getProperty("hud.fps", "true"));
+            pingEnabled = Boolean.parseBoolean(settings.getProperty("hud.ping", "true"));
+            coordinatesEnabled = Boolean.parseBoolean(settings.getProperty("hud.coordinates", "true"));
+        } catch (IOException exception) {
+            System.err.println("[Vex Client] Could not load settings: " + exception.getMessage());
+        }
+    }
+
+    private static void saveSettings() {
+        Properties settings = new Properties();
+        settings.setProperty("hud.enabled", Boolean.toString(hudEnabled));
+        settings.setProperty("hud.fps", Boolean.toString(fpsEnabled));
+        settings.setProperty("hud.ping", Boolean.toString(pingEnabled));
+        settings.setProperty("hud.coordinates", Boolean.toString(coordinatesEnabled));
+
+        Path path = settingsPath();
+        try {
+            Files.createDirectories(path.getParent());
+            try (OutputStream output = Files.newOutputStream(path)) {
+                settings.store(output, "Vex Client settings");
+            }
+        } catch (IOException exception) {
+            System.err.println("[Vex Client] Could not save settings: " + exception.getMessage());
+        }
+    }
+
+    public static boolean isHudEnabled() { return hudEnabled; }
+    public static void setHudEnabled(boolean enabled) {
+        hudEnabled = enabled;
+        saveSettings();
+    }
+
     public static boolean isFpsEnabled() { return fpsEnabled; }
-    public static void setFpsEnabled(boolean enabled) { fpsEnabled = enabled; }
+    public static void setFpsEnabled(boolean enabled) {
+        fpsEnabled = enabled;
+        saveSettings();
+    }
+
     public static boolean isPingEnabled() { return pingEnabled; }
-    public static void setPingEnabled(boolean enabled) { pingEnabled = enabled; }
+    public static void setPingEnabled(boolean enabled) {
+        pingEnabled = enabled;
+        saveSettings();
+    }
+
     public static boolean areCoordinatesEnabled() { return coordinatesEnabled; }
-    public static void setCoordinatesEnabled(boolean enabled) { coordinatesEnabled = enabled; }
+    public static void setCoordinatesEnabled(boolean enabled) {
+        coordinatesEnabled = enabled;
+        saveSettings();
+    }
 
     @Override
     public void onInitializeClient() {
+        loadSettings();
+
         clickGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.vexclient.click_gui",
                 InputUtil.Type.KEYSYM,
