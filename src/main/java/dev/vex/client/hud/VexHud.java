@@ -24,9 +24,9 @@ public final class VexHud {
             return;
         }
 
-        int x = 9;
-        int top = 5;
-        int row = 10;
+        int x = VexClient.getHudX();
+        int top = VexClient.getHudY();
+        int row = top + 5;
         int enabledRows = (VexClient.isFpsEnabled() ? 1 : 0)
                 + (VexClient.isPingEnabled() ? 1 : 0)
                 + (VexClient.areCoordinatesEnabled() ? 1 : 0)
@@ -49,10 +49,14 @@ public final class VexHud {
             }
         }
         int panelHeight = 23 + enabledRows * 12;
+        x = Math.max(5, Math.min(x, Math.max(5, client.getWindow().getScaledWidth() - panelWidth - 5)));
+        top = Math.max(5, Math.min(top, Math.max(5, client.getWindow().getScaledHeight() - panelHeight - 5)));
+        row = top + 5;
+        int accent = VexClient.getHudAccent();
 
         context.fill(x - 5, top, x - 5 + panelWidth, top + panelHeight, 0x68120B1D);
-        context.fill(x - 5, top, x - 5 + panelWidth, top + 2, 0xFF9B6BDF);
-        context.drawTextWithShadow(client.textRenderer, "VEX CLIENT", x, row, 0xFFB58CFF);
+        context.fill(x - 5, top, x - 5 + panelWidth, top + 2, accent);
+        context.drawTextWithShadow(client.textRenderer, "VEX CLIENT", x, row, accent);
         row += 14;
 
         if (VexClient.isFpsEnabled()) {
