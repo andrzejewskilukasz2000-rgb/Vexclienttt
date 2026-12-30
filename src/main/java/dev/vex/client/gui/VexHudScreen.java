@@ -28,7 +28,7 @@ public final class VexHudScreen extends Screen {
     protected void init() {
         clearChildren();
         panelWidth = Math.min(470, Math.max(280, width - 24));
-        panelHeight = Math.min(330, Math.max(270, height - 18));
+        panelHeight = Math.min(370, Math.max(350, height - 18));
         panelLeft = (width - panelWidth) / 2;
         panelTop = (height - panelHeight) / 2;
 
@@ -53,8 +53,32 @@ public final class VexHudScreen extends Screen {
         addToggle("POTION EFFECTS", VexClient.isPotionHudEnabled(), right, firstY + rowGap * 2, buttonWidth,
                 value -> VexClient.setPotionHudEnabled(value), button -> button.setMessage(label("POTION EFFECTS", VexClient.isPotionHudEnabled())));
 
+        int moveY = panelTop + 220;
+        int moveGap = 6;
+        int moveWidth = (innerWidth - moveGap * 3) / 4;
+        addDrawableChild(ButtonWidget.builder(Text.literal("←"), button -> VexClient.moveHud(-10, 0))
+                .dimensions(left, moveY, moveWidth, 27).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("↑"), button -> VexClient.moveHud(0, -10))
+                .dimensions(left + moveWidth + moveGap, moveY, moveWidth, 27).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("↓"), button -> VexClient.moveHud(0, 10))
+                .dimensions(left + (moveWidth + moveGap) * 2, moveY, moveWidth, 27).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("→"), button -> VexClient.moveHud(10, 0))
+                .dimensions(left + (moveWidth + moveGap) * 3, moveY, moveWidth, 27).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("RESET POSITION"), button -> VexClient.resetHudPosition())
+                .dimensions(left, moveY + 34, buttonWidth, 27).build());
+        addDrawableChild(ButtonWidget.builder(accentLabel(), button -> {
+            VexClient.cycleHudAccent();
+            button.setMessage(accentLabel());
+        }).dimensions(right, moveY + 34, buttonWidth, 27).build());
+
         addDrawableChild(ButtonWidget.builder(Text.literal("DONE  /  BACK"), button -> close())
-                .dimensions(left, panelTop + panelHeight - 42, innerWidth, 26).build());
+                .dimensions(left, panelTop + panelHeight - 38, innerWidth, 24).build());
+    }
+
+    private static Text accentLabel() {
+        String[] names = {"LAVENDER", "CYAN", "PINK", "MINT"};
+        return Text.literal("COLOR  •  " + names[VexClient.getHudAccentIndex()]);
     }
 
     private void addToggle(String name, boolean initial, int x, int y, int buttonWidth,
@@ -92,6 +116,8 @@ public final class VexHudScreen extends Screen {
                 panelTop + 85, 0xFF38264D);
         context.drawTextWithShadow(textRenderer, "FPS  /  PING  /  XYZ  /  ARMOR  /  POTION EFFECTS",
                 panelLeft + 20, panelTop + 96, 0xFFD8C8F0);
+        context.drawTextWithShadow(textRenderer, "HUD POSITION  /  MOVE 10 PX  /  SAVED AUTOMATICALLY",
+                panelLeft + 20, panelTop + 205, 0xFFAA9BBF);
         super.render(context, mouseX, mouseY, delta);
     }
 
