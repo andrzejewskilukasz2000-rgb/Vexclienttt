@@ -5,6 +5,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Formatting;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.ItemStack;
+
+import java.util.List;
 
 public final class VexHud {
     private VexHud() {}
@@ -24,7 +29,9 @@ public final class VexHud {
         int row = 10;
         int enabledRows = (VexClient.isFpsEnabled() ? 1 : 0)
                 + (VexClient.isPingEnabled() ? 1 : 0)
-                + (VexClient.areCoordinatesEnabled() ? 1 : 0);
+                + (VexClient.areCoordinatesEnabled() ? 1 : 0)
+                + (VexClient.isArmorHudEnabled() ? 1 : 0)
+                + (VexClient.isPotionHudEnabled() ? Math.min(3, client.player.getStatusEffects().size()) : 0);
         int panelWidth = 125;
         String coordinates = String.format("%.1f %.1f %.1f",
                 client.player.getX(), client.player.getY(), client.player.getZ());
@@ -66,6 +73,41 @@ public final class VexHud {
             context.drawTextWithShadow(client.textRenderer,
                     Formatting.GRAY + "XYZ " + Formatting.WHITE + coordinates,
                     x, row, 0xFFF5EEFF);
+            row += 12;
+        }
+
+        if (VexClient.isArmorHudEnabled()) {
+            StringBuilder armor = new StringBuilder("ARMOR ");
+            for (EquipmentSlot slot : List.of(
+                    EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+                ItemStack stack = client.player.getEquippedStack(slot);
+                if (stack.isEmpty()) {
+                    armor.append("--  ");
+                } else {
+                    int remaining = stack.getMaxDamage() - stack.getDamage();
+                    int percent = stack.getMaxDamage() == 0 ? 100
+                            : Math.round(remaining * 100.0f / stack.getMaxDamage());
+                    armor.append(percent).append("%  ");
+                }
+            }
+            context.drawTextWithShadow(client.textRenderer,
+                    Formatting.GRAY + armor.toString(), x, row, 0xFFF5EEFF);
+            row += 12;
+        }
+
+        if (VexClient.isPotionHudEnabled()) {
+            int shown = 0;
+            for (StatusEffectInstance effect : client.player.getStatusEffects()) {
+                if (shown >= 3) break;
+                String name = effect.getEffectType().value().getName().getString();
+                String amplifier = effect.getAmplifier() > 0
+                        ? " " + (effect.getAmplifier() + 1) : "";
+                context.drawTextWithShadow(client.textRenderer,
+                        Formatting.GRAY + "EFFECT " + Formatting.WHITE + name + amplifier,
+                        x, row, 0xFFF5EEFF);
+                row += 12;
+                shown++;
+            }
         }
     }
 }
