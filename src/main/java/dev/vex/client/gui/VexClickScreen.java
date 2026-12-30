@@ -1,0 +1,119 @@
+package dev.vex.client.gui;
+
+import dev.vex.client.VexClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
+
+public final class VexClickScreen extends Screen {
+    private static final int PANEL_WIDTH = 390;
+    private static final int PANEL_HEIGHT = 286;
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
+    private boolean compact;
+
+    public VexClickScreen() {
+        super(Text.literal("Vex Client"));
+    }
+
+    @Override
+    protected void init() {
+        clearChildren();
+        panelWidth = Math.min(PANEL_WIDTH, Math.max(280, width - 24));
+        compact = panelWidth < 350;
+        int panelHeight = compact ? 300 : PANEL_HEIGHT;
+        panelTop = Math.max(8, (height - panelHeight) / 2);
+        panelLeft = (width - panelWidth) / 2;
+
+        int innerWidth = panelWidth - 40;
+        int gap = compact ? 0 : 10;
+        int columnWidth = compact ? innerWidth : (innerWidth - gap) / 2;
+        int firstX = panelLeft + 20;
+        int secondX = compact ? firstX : firstX + columnWidth + gap;
+        int firstY = panelTop + 112;
+        int rowGap = 34;
+
+        addDrawableChild(toggleButton(hudLabel(), firstX, firstY, columnWidth, button -> {
+            VexClient.setHudEnabled(!VexClient.isHudEnabled());
+            button.setMessage(hudLabel());
+        }));
+        addDrawableChild(toggleButton(fpsLabel(), secondX, firstY, columnWidth, button -> {
+            VexClient.setFpsEnabled(!VexClient.isFpsEnabled());
+            button.setMessage(fpsLabel());
+        }));
+
+        int secondRowY = firstY + rowGap;
+        addDrawableChild(toggleButton(pingLabel(), firstX, secondRowY, columnWidth, button -> {
+            VexClient.setPingEnabled(!VexClient.isPingEnabled());
+            button.setMessage(pingLabel());
+        }));
+        addDrawableChild(toggleButton(coordsLabel(), secondX, secondRowY, columnWidth, button -> {
+            VexClient.setCoordinatesEnabled(!VexClient.areCoordinatesEnabled());
+            button.setMessage(coordsLabel());
+        }));
+
+        int zoomY = compact ? secondRowY + 38 : panelTop + 202;
+        int doneY = compact ? zoomY + 35 : panelTop + 242;
+        addDrawableChild(ButtonWidget.builder(Text.literal("DONE  /  BACK"), button -> close())
+                .dimensions(firstX, doneY, innerWidth, 24).build());
+    }
+
+    private ButtonWidget toggleButton(Text label, int x, int y, int buttonWidth,
+                                      java.util.function.Consumer<ButtonWidget> action) {
+        return ButtonWidget.builder(label, action::accept)
+                .dimensions(x, y, buttonWidth, 27).build();
+    }
+
+    private static Text hudLabel() { return toggleLabel("MASTER HUD", VexClient.isHudEnabled()); }
+    private static Text fpsLabel() { return toggleLabel("FPS COUNTER", VexClient.isFpsEnabled()); }
+    private static Text pingLabel() { return toggleLabel("SERVER PING", VexClient.isPingEnabled()); }
+    private static Text coordsLabel() { return toggleLabel("COORDINATES", VexClient.areCoordinatesEnabled()); }
+
+    private static Text toggleLabel(String name, boolean enabled) {
+        return Text.literal(name + "   " + (enabled ? "● ON" : "○ OFF"));
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        renderBackground(context, mouseX, mouseY, delta);
+
+        int panelHeight = compact ? 300 : PANEL_HEIGHT;
+        int bottom = Math.min(height - 6, panelTop + panelHeight);
+        context.fill(0, 0, width, height, 0x9906000D);
+        context.fill(panelLeft - 1, panelTop - 1, panelLeft + panelWidth + 1, bottom + 1, 0xFF5C3A86);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, bottom, 0xF0120C20);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 3, 0xFFB58CFF);
+
+        context.drawTextWithShadow(textRenderer, "VEX CLIENT", panelLeft + 20,
+                panelTop + 19, 0xFFF7F1FF);
+        context.drawTextWithShadow(textRenderer, "CONTROL CENTER", panelLeft + 20,
+                panelTop + 37, 0xFFB58CFF);
+        context.fill(panelLeft + 20, panelTop + 58, panelLeft + panelWidth - 20,
+                panelTop + 59, 0xFF493064);
+
+        context.drawTextWithShadow(textRenderer, "VISUAL MODULES", panelLeft + 20,
+                panelTop + 72, 0xFFF4EDFF);
+        context.drawTextWithShadow(textRenderer, "Toggle features and keep your setup saved.",
+                panelLeft + 20, panelTop + 88, 0xFFAA9BBF);
+
+        int zoomInfoY = compact ? panelTop + 224 : panelTop + 202;
+        context.fill(panelLeft + 20, zoomInfoY, panelLeft + panelWidth - 20,
+                zoomInfoY + 27, 0xFF261B38);
+        context.fill(panelLeft + 20, zoomInfoY, panelLeft + 22,
+                zoomInfoY + 27, 0xFF9B6BDF);
+        context.drawTextWithShadow(textRenderer, "SHORTCUTS   H  HUD     C  ZOOM",
+                panelLeft + 30, zoomInfoY + 9, 0xFFD8C8F0);
+
+        context.drawTextWithShadow(textRenderer, "VEX  /  SETTINGS SAVED AUTOMATICALLY",
+                panelLeft + 20, panelTop + (compact ? 282 : 269), 0xFFAA9BBF);
+
+        super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}
