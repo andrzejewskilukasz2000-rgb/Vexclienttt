@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "TitleScreenMixin",
-    "ClientMenuMixin"
+    "ClientMenuMixin",
+    "ScreenTransitionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
