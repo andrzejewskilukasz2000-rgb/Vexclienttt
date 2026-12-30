@@ -4,7 +4,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -14,6 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Screen.class)
 public abstract class ClientMenuMixin {
+    @Unique
+    private long vex$menuChromeStartedAt;
+
+    @Inject(method = "init", at = @At("HEAD"))
+    private void vex$startMenuChrome(CallbackInfo ci) {
+        vex$menuChromeStartedAt = System.nanoTime();
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void vex$renderClientFrame(DrawContext context, int mouseX, int mouseY,
                                        float delta, CallbackInfo ci) {
@@ -28,6 +38,9 @@ public abstract class ClientMenuMixin {
         int height = screen.height;
         long now = System.nanoTime();
         float wave = (float) ((Math.sin(now / 650_000_000.0) + 1.0) * 0.5);
+        float enter = Math.min(1.0F, Math.max(0.0F,
+                (now - vex$menuChromeStartedAt) / 520_000_000.0F));
+        float eased = 1.0F - (float)Math.pow(1.0F - enter, 3.0);
         int accent = 0xFF000000 | (0x8B + (int)(wave * 45) << 16)
                 | (0x5C + (int)(wave * 35) << 8) | 0xF6;
 
@@ -45,17 +58,18 @@ public abstract class ClientMenuMixin {
                 Math.max(12, width - 112), 12, 0xFFB9A8D0);
 
         // A compact branded rail, kept clear of the vanilla interactive area.
-        int railRight = Math.min(132, Math.max(0, width / 5));
-        if (railRight > 0) {
-            context.fill(0, 35, railRight, height - 22, 0x65100B1B);
-            context.fill(0, 35, 2, height - 22, 0xFF8B5CF6);
-            context.drawTextWithShadow(client.textRenderer, "VEX MENU", 12, 52, 0xFFCABCE4);
-            context.fill(12, 69, Math.max(13, railRight - 12), 70, 0x805B4778);
+        int railWidth = Math.min(132, Math.max(0, width / 5));
+        int railX = -railWidth + Math.round(railWidth * eased);
+        if (railWidth > 0 && enter > 0.02F) {
+            context.fill(railX, 35, railX + railWidth, height - 22, 0x65100B1B);
+            context.fill(railX, 35, railX + 2, height - 22, 0xFF8B5CF6);
+            context.drawTextWithShadow(client.textRenderer, "VEX MENU", railX + 12, 52, 0xFFCABCE4);
+            context.fill(railX + 12, 69, railX + Math.max(13, railWidth - 12), 70, 0x805B4778);
             context.drawTextWithShadow(client.textRenderer,
                     multiplayer ? "PLAY ONLINE" : "YOUR WORLDS",
-                    12, 82, 0xFFFFFFFF);
+                    railX + 12, 82, 0xFFFFFFFF);
             context.drawTextWithShadow(client.textRenderer, "PURPLE EDITION",
-                    12, 98, 0xFFAA91D8);
+                    railX + 12, 98, 0xFFAA91D8);
         }
 
         // Footer status strip.
