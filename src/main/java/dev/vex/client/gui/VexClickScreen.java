@@ -51,14 +51,14 @@ public final class VexClickScreen extends Screen {
         float progress = Math.min(1.0f, (animationTicks + delta) / 12.0f);
         int slide = (int) ((1.0f - progress) * 12);
 
-        context.fill(0, 0, width, height, 0x66060A10);
-        context.fill(left, top + slide, left + PANEL_WIDTH, top + PANEL_HEIGHT + slide, 0xF0141B27);
-        context.fill(left, top + slide, left + PANEL_WIDTH, top + 3 + slide, 0xFF38BDF8);
-        context.fill(left + 18, top + 60 + slide, left + PANEL_WIDTH - 18, top + 61 + slide, 0xFF293647);
+        context.fill(0, 0, width, height, 0x77090013);
+        context.fill(left, top + slide, left + PANEL_WIDTH, top + PANEL_HEIGHT + slide, 0xF0181226);
+        context.fill(left, top + slide, left + PANEL_WIDTH, top + 3 + slide, 0xFFB58CFF);
+        context.fill(left + 18, top + 60 + slide, left + PANEL_WIDTH - 18, top + 61 + slide, 0xFF493064);
         context.drawTextWithShadow(textRenderer, "VEX CLIENT", left + 20, top + 20 + slide, 0xFF38BDF8);
-        context.drawTextWithShadow(textRenderer, "CUSTOM CLIENT  /  1.21.11", left + 20, top + 38 + slide, 0xFF9AAABD);
-        context.drawTextWithShadow(textRenderer, "VISUALS", left + 20, top + 73 + slide, 0xFFE7EEF7);
-        context.drawTextWithShadow(textRenderer, "Lightweight client modules", left + 20, top + 164 + slide, 0xFF8493A7);
+        context.drawTextWithShadow(textRenderer, "CUSTOM CLIENT  /  1.21.11", left + 20, top + 38 + slide, 0xFFC9B9E8);
+        context.drawTextWithShadow(textRenderer, "VISUALS", left + 20, top + 73 + slide, 0xFFF4EDFF);
+        context.drawTextWithShadow(textRenderer, "Lightweight client modules", left + 20, top + 164 + slide, 0xFFAA9BBF);
 
         super.render(context, mouseX, mouseY, delta);
     }
